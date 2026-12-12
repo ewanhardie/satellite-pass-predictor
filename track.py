@@ -21,6 +21,7 @@ except OSError as e:
     print(f"Download failed: could not download TLE for {catnr} ({e})")
     sys.exit(1)
 
+
 if not satellites:
     if os.path.exists(filename):
         os.remove(filename)
@@ -71,6 +72,8 @@ transitions = np.where(above[:-1] != above[1:])[0]
 
 ONE_SECOND_IN_DAYS = 1.0 / 86400.0
 
+my_events = []
+
 for i in transitions:
     event = "RISE" if above[i + 1] else "SET"
     t_left = times[i]
@@ -92,3 +95,30 @@ for i in transitions:
 
     exact_time = t_left + (t_right - t_left) / 2.0
     print(f"{event:4s}: {exact_time.utc_iso(places=2)}")
+    my_events.append((event, exact_time))
+
+#VALIDATION: compares rise/set times with skyfield's find_events()
+t0 = times[0]   #start of 24h window
+t1 = times[-1]  #end of 24h window
+
+sk_times, sk_codes = sat.find_events(observer, t0, t1, altitude_degrees=0.0)
+
+#event codes: 0 = rise, 1 = culmination, 2 = set
+names = {0: "RISE", 1: "CULM", 2: "SET"}
+
+#keep only rises and sets (skip culminations for now)
+sk_events = []
+for sk_t, code in zip(sk_times, sk_codes):
+    if code != 1:
+        sk_events.append((names[code], sk_t))
+
+print("\nValidation against find_events():")
+
+if len(my_events) != len(sk_events):
+    print(f"WARNING: count mismatch: mine={len(my_events)}, skyfield={len(sk_events)}")
+
+for (my_name, my_t), (sk_name, sk_t) in zip(my_events, sk_events):
+    diff_s = (my_t - sk_t) * 86400.0  #time difference is in days, convert to seconds
+    flag = "" if my_name == sk_name else "  <-- event type mismatch!"
+    print(f"{my_name:4s}  mine {my_t.utc_iso(places=2)}  "
+          f"skyfield {sk_t.utc_iso(places=2)}  diff {diff_s:+.2f} s{flag}")
