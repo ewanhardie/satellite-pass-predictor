@@ -105,6 +105,19 @@ def find_crossings(difference, times, tolerance_s=TOLERANCE_S):
         events.append((event, exact))
     return events
 
+def make_passes(events):
+    """Turns a list of (event, Time) crossings into a list of (rise_time, set_time) passes.
+
+    Only complete passes are kept: a SET without a preceding RISE at the start,
+    or a RISE without a following SET at the end, is skipped, as that does not count as a complete pass.
+    """
+
+    passes = []
+    for (name_a, t_a), (name_b, t_b) in zip(events, events[1:]): # zips the events so that an event is paired with the event after it
+        if name_a == "RISE" and name_b == "SET": # append the pass if a RISE is followed by a SET
+            passes.append((t_a, t_b))
+    return passes
+
 
 # MAIN PROGRAM
 def main():
