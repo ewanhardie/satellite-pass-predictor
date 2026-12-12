@@ -20,6 +20,7 @@ MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
 WINDOW_HOURS = 24        # how far ahead to check for passes
 STEP_MINUTES = 1         # coarse sampling step (must be shorter than any pass)
 TOLERANCE_S = 1.0        # bisection process stops when the interval is shorter than this (when determining rise/set times)
+MIN_MAX_ELEVATION_DEG = 30  # filters out passes whose highest point are below this minimum elevation (no good for reception)
 
 SECONDS_PER_DAY = 86400.0 # pretty obvious I think
 
@@ -163,9 +164,10 @@ def main():
     print(f"\nComplete passes: {len(passes)}") # prints number of complete passes
     for rise, set_ in passes: # prints all complete passes timestamps
         t_max, el_max = max_elevation(difference, ts, rise, set_)
+        marker = "GOOD" if el_max >= MIN_MAX_ELEVATION_DEG else "" # highlights passes that reach a maximum elevation above the minimum setting
         print(f"RISE {rise.utc_strftime('%H:%M:%S')}  "
             f"MAX ELEVATION {t_max.utc_strftime('%H:%M:%S')} {el_max:5.1f}deg  "
-            f"SET {set_.utc_strftime('%H:%M:%S')}")
+            f"SET {set_.utc_strftime('%H:%M:%S')} {marker}")
 
 
 # only run main() when this file is run directly, not when it is imported
