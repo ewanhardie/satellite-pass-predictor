@@ -20,7 +20,7 @@ MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
 WINDOW_HOURS = 24        # how far ahead to check for passes
 STEP_MINUTES = 1         # coarse sampling step (must be shorter than any pass)
 TOLERANCE_S = 1.0        # bisection process stops when the interval is shorter than this (when determining rise/set times)
-MIN_MAX_ELEVATION_DEG = 30  # filters out passes whose highest point are below this minimum elevation (no good for reception)
+MIN_MAX_ELEVATION_DEG = 30  # passes whose highest elevation reach above this are marked GOOD
 
 SECONDS_PER_DAY = 86400.0 # pretty obvious I think
 
@@ -128,6 +128,12 @@ def max_elevation(difference, ts, rise, set_, step_s=10):
     i = np.argmax(elev_deg) # index of highest elevation
     return times[i], elev_deg[i] # returns the max elevation and the time it happens in a pass
 
+def sun_elevation(eph, observer, t):
+    """Returns the elevation of the sun (in deg) as seen from the observer at time t."""
+    earth = eph["earth"]
+    sun = eph["sun"]
+    alt, _, _ = (earth + observer).at(t).observe(sun).apparent().altaz() # earth + observer gives position in the solar system, which is then compared to the sun's position
+    return alt.degrees
 
 # MAIN PROGRAM
 def main():
@@ -139,6 +145,7 @@ def main():
 
     ts = load.timescale()
     t = ts.now()
+    eph = load("de421.bsp")
 
     print("Satellite:", sat)                    # prints satellite catnr
     print("Epoch (UTC):", sat.epoch.utc_iso())  # prints epoch (timestamp at which TLE is fully accurate)
@@ -165,9 +172,12 @@ def main():
     for rise, set_ in passes: # prints all complete passes timestamps
         t_max, el_max = max_elevation(difference, ts, rise, set_)
         marker = "GOOD" if el_max >= MIN_MAX_ELEVATION_DEG else "" # highlights passes that reach a maximum elevation above the minimum setting
-        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  "
+
+        sun_el = sun_elevation(eph, observer, t_max)
+        light = "DAY" if sun_el >= 0 else "NIGHT" # marks every pass as DAY or NIGHT depending on sun_el
+        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  " 
             f"MAX ELEVATION {t_max.utc_strftime('%H:%M:%S')} {el_max:5.1f}deg  "
-            f"SET {set_.utc_strftime('%H:%M:%S')} {marker}")
+            f"SET {set_.utc_strftime('%H:%M:%S')} {light:5s} {marker}")
 
 
 # only run main() when this file is run directly, not when it is imported
