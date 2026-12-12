@@ -119,6 +119,7 @@ def make_passes(events):
     return passes
 
 
+
 # MAIN PROGRAM
 def main():
     try:
@@ -144,10 +145,16 @@ def main():
     print(f"Range rate: {range_rate:.3f} km/s")
 
     times = sample_times(ts, t, WINDOW_HOURS, STEP_MINUTES)
+    events = find_crossings(difference, times) # gets all horizon crosses
 
     print(f"\nHorizon crossings in the next {WINDOW_HOURS} h (UTC):") # prints all RISE/SET events in the next WINDOW_HOURS
-    for event, when in find_crossings(difference, times):
+    for event, when in events:
         print(f"{event:4s}: {when.utc_iso(places=2)}")
+
+    passes = make_passes(events) # gets all passes
+    print(f"\nComplete passes: {len(passes)}") # prints number of complete passes
+    for rise, set_ in passes: # prints all complete passes timestamps
+        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  SET {set_.utc_strftime('%H:%M:%S')}")
 
 
 # only run main() when this file is run directly, not when it is imported
