@@ -43,3 +43,22 @@
 ![track.py output](docs/images/track_output.png)
 ![validate.py output](docs/images/validate_output.png)
 
+### Evening: passes, max elevation, GOOD and DAY/NIGHT labels
+
+- `make_passes`: pairs each RISE with the SET right after it (zip the list with
+  itself shifted by one). Incomplete passes at the edges of the window drop out automatically.
+- `max_elevation`: samples each pass every 10 s and takes the highest point with
+  `np.argmax`, returning both the time and the elevation.
+- Sanity check: long passes have high maximums (15 min -> 58.4°), short ones low
+  (6.5 min -> 2.7°), and the maximum falls roughly in the middle of each pass.
+- `MIN_MAX_ELEVATION_DEG = 30`: passes whose highest point reaches 30° are marked GOOD.
+  Of 8 complete passes in 24 h, only 3 were GOOD (58.4°, 38.1°, 38.5°).
+- `sun_elevation`: Sun's elevation at the moment of maximum, using Skyfield with the
+  JPL DE421 planetary ephemeris (`de421.bsp`, ignored in `.gitignore`).
+  Above 0° = DAY (visible + IR channels), below = NIGHT (IR only).
+- Decided not to fully validate the max elevation: the method is simple and near the top
+  the curve is flat, so a few seconds' error in time barely changes the elevation.
+
+![Passes with max elevation and labels](docs/images/DAYNIGHT_MAXEL.png)
+
+Phase 1 pass predictor complete. Next: first README, then Phase 2 (FM test with the dongle).
