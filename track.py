@@ -118,6 +118,14 @@ def make_passes(events):
             passes.append((t_a, t_b))
     return passes
 
+def max_elevation(difference, ts, rise, set_, step_s=10):
+    """Return (time, elevation_deg) of the highest point between rise and set_."""
+    n = int((set_ - rise)*SECONDS_PER_DAY/step_s) + 1 # number of samples for step_s spacing during a pass (samples = gaps + 1)
+    times = ts.linspace(rise, set_, n)
+    alt, _, _ = difference.at(times).altaz()
+    elev_deg = alt.degrees # convert to deg
+    i = np.argmax(elev_deg) # index of highest elevation
+    return times[i], elev_deg[i] # returns the max elevation and the time it happens in a pass
 
 
 # MAIN PROGRAM
@@ -154,7 +162,10 @@ def main():
     passes = make_passes(events) # gets all passes
     print(f"\nComplete passes: {len(passes)}") # prints number of complete passes
     for rise, set_ in passes: # prints all complete passes timestamps
-        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  SET {set_.utc_strftime('%H:%M:%S')}")
+        t_max, el_max = max_elevation(difference, ts, rise, set_)
+        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  "
+            f"MAX ELEVATION {t_max.utc_strftime('%H:%M:%S')} {el_max:5.1f}deg  "
+            f"SET {set_.utc_strftime('%H:%M:%S')}")
 
 
 # only run main() when this file is run directly, not when it is imported
