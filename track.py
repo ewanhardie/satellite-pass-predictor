@@ -1,124 +1,142 @@
-from skyfield.api import load, wgs84
-import numpy as np
+#
+# SATELLITE PASS PREDICTOR: current position of CelesTrak object catnr and
+# its rise & set times according to observer position
+#
+
 import os
 import sys
 
-#observer coordinates: BRUSSELS
-LATITUDE = 50.85
+import numpy as np
+from skyfield.api import load, wgs84
+
+# SETTINGS
+
+LATITUDE = 50.85 # observer location set to: Brussels
 LONGITUDE = 4.35
 ELEVATION_M = 75.0
 
-catnr = 57166 #METEOR-M2 3 catalogue number
-url = f"https://celestrak.org/NORAD/elements/gp.php?CATNR={catnr}&FORMAT=tle"
-filename = f"tle_{catnr}.txt"
+CATNR = 57166            # METEOR-M2 3 catalogue number
+MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
+WINDOW_HOURS = 24        # how far ahead to check for passes
+STEP_MINUTES = 1         # coarse sampling step (must be shorter than any pass)
+TOLERANCE_S = 1.0        # bisection process stops when the interval is shorter than this (when determining rise/set times)
 
-#download with caching (reload if missing or more than 1.5 days old)
-reload_needed = not load.exists(filename) or load.days_old(filename) > 1.5
-
-try:
-    satellites = load.tle_file(url, filename=filename, reload=reload_needed)
-except OSError as e:
-    print(f"Download failed: could not download TLE for {catnr} ({e})")
-    sys.exit(1)
+SECONDS_PER_DAY = 86400.0 # pretty obvious I think
 
 
-if not satellites:
-    if os.path.exists(filename):
-        os.remove(filename)
-    print(f"Error: No TLE found for catalog number {catnr}, bad cache file removed.")
-    sys.exit(1)
+# FUNCTIONS
+def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS):
+    """load_satellite() returns satellite object data built from TLE.
 
-ts = load.timescale()
-t = ts.now()
+    Only downloads an updated TLE when the file is missing OR older than MAX_AGE_DAYS.
+    RuntimeError if no valid TLE can be acquired.
+    """
+    url = f"https://celestrak.org/NORAD/elements/gp.php?CATNR={catnr}&FORMAT=tle" # object's CelesTrak catnr URL
+    filename = f"tle_{catnr}.txt"
 
-sat = satellites[0]
-print("Satellite:", sat) #prints the first satellite from the list
+    reload_needed = not load.exists(filename) or load.days_old(filename) > max_age_days # check for missing file OR MAX_AGE_DAYS exceeded
 
-print("Epoch (UTC):", sat.epoch.utc_iso()) #iso time: YYYY-MM-DDThh:mm:ssZ
-tle_days_old = t - sat.epoch #epoch is timestamp when TLE is accurate
-print(f"TLE Age: {tle_days_old:.2f} days old")
+    try:
+        satellites = load.tle_file(url, filename=filename, reload=reload_needed) # load TLE file
+    except OSError as e:
+        raise RuntimeError(f"could not download TLE for {catnr} ({e})") from e
 
-#ground observer coordinates sets
-observer = wgs84.latlon(LATITUDE, LONGITUDE, elevation_m=ELEVATION_M)
+    if not satellites: # check whether satellites is empty
+        if os.path.exists(filename):
+            os.remove(filename)
+        raise RuntimeError(f"no TLE found for catalog number {catnr}, bad cache file removed")
 
-#vector from observer to satellite at time t
-difference = sat - observer
-topocentric = difference.at(t)
+    return satellites[0]
 
-#elevation (alt), azimuth (az), and distance
-alt, az, distance = topocentric.altaz()
 
-print(f"\nElevation:  {alt.degrees:.2f}°")
-print(f"Azimuth:    {az.degrees:.2f}°")
-print(f"Distance:   {distance.km:.1f} km")
+def make_observer():
+    """Groud station position from SETTINGS."""
+    return wgs84.latlon(LATITUDE, LONGITUDE, elevation_m=ELEVATION_M)
 
-#range rate (km/s)
-_, _, _, _, _, range_rate = topocentric.frame_latlon_and_rates(observer)
-print(f"Range rate: {range_rate.km_per_s:.3f} km/s")
 
-year, month, day, hour, minute, second = t.utc
+def current_position(difference, t, observer):
+    """Elevation (deg), azimuth (deg), distance (km) and range rate (km/s) at time t."""
+    topocentric = difference.at(t) # gets relative position of satellite at time t through SGP4 (Skyfield) and TLE
+    alt, az, distance = topocentric.altaz()
+    _, _, _, _, _, range_rate = topocentric.frame_latlon_and_rates(observer) # gets range rate in km/s
+    return alt.degrees, az.degrees, distance.km, range_rate.km_per_s
 
-#sample every minute for next 24 hours, including 1 endpoint (1441 samples)
-minutes = np.arange(0, 24 * 60 + 1)
-times = ts.utc(year, month, day, hour, minute + minutes, second)
 
-topo_series = difference.at(times)
-alt_series, az_series, distance_series = topo_series.altaz()
+def sample_times(ts, t_start, hours, step_minutes):
+    """Time array from t_start to t_start + hours (endpoint included)."""
+    year, month, day, hour, minute, second = t_start.utc
+    offsets = np.arange(0, hours * 60 + step_minutes, step_minutes)
+    return ts.utc(year, month, day, hour, minute + offsets, second)
 
-elev_deg = alt_series.degrees
-above = elev_deg > 0 #boolean to check if satellite is above horizon
 
-transitions = np.where(above[:-1] != above[1:])[0]
+def bisect_crossing(difference, t_left, t_right, above_left, tolerance_s):
+    """Bisect the interval [t_left, t_right] around the 0deg elevation crossing and return its midpoint.
 
-ONE_SECOND_IN_DAYS = 1.0 / 86400.0
+    above_left is boolean for whether the satellite is above the horizon at t_left.
+    """
+    tolerance_days = tolerance_s / SECONDS_PER_DAY # converts from seconds to days
 
-my_events = []
+    while (t_right - t_left) > tolerance_days: # keeps bisecting until the interval length is less than tolerance_days
+        t_mid = t_left + (t_right - t_left) / 2.0 # find midpoint
+        alt_mid, _, _ = difference.at(t_mid).altaz() # find altitude (=elevation) at midpoint
 
-for i in transitions:
-    event = "RISE" if above[i + 1] else "SET"
-    t_left = times[i]
-    t_right = times[i + 1]
-
-    #the left sign has already been determined
-    sign_left = above[i]
-
-    #bisect until the interval is smaller than 1 second
-    while (t_right - t_left) > ONE_SECOND_IN_DAYS:
-        t_mid = t_left + (t_right - t_left) / 2.0
-        alt_mid, _, _ = difference.at(t_mid).altaz()
-        sign_mid = alt_mid.degrees > 0
-
-        if sign_mid == sign_left:
-            t_left = t_mid
+        if (alt_mid.degrees > 0) == above_left:
+            t_left = t_mid   # same sign as the left end means crossing is in right half
         else:
-            t_right = t_mid
+            t_right = t_mid  # sign changed means crossing is in left half
 
-    exact_time = t_left + (t_right - t_left) / 2.0
-    print(f"{event:4s}: {exact_time.utc_iso(places=2)}")
-    my_events.append((event, exact_time))
+    return t_left + (t_right - t_left) / 2.0
 
-#VALIDATION: compares rise/set times with skyfield's find_events()
-t0 = times[0]   #start of 24h window
-t1 = times[-1]  #end of 24h window
 
-sk_times, sk_codes = sat.find_events(observer, t0, t1, altitude_degrees=0.0)
+def find_crossings(difference, times, tolerance_s=TOLERANCE_S):
+    """Returns a list of (event, Time) for every horizion crossing within times.
 
-#event codes: 0 = rise, 1 = culmination, 2 = set
-names = {0: "RISE", 1: "CULM", 2: "SET"}
+    event is either RISE or SET. Coarse sampling fins the one step intervals where the elevation changes sign, bisection then refines each one.
+    """
+    alt_series, _, _ = difference.at(times).altaz()
+    above = alt_series.degrees > 0
 
-#keep only rises and sets (skip culminations for now)
-sk_events = []
-for sk_t, code in zip(sk_times, sk_codes):
-    if code != 1:
-        sk_events.append((names[code], sk_t))
+    transitions = np.where(above[:-1] != above[1:])[0]
 
-print("\nValidation against find_events():")
+    events = []
+    for i in transitions:
+        event = "RISE" if above[i + 1] else "SET"
+        exact = bisect_crossing(difference, times[i], times[i + 1], above[i], tolerance_s)
+        events.append((event, exact))
+    return events
 
-if len(my_events) != len(sk_events):
-    print(f"WARNING: count mismatch: mine={len(my_events)}, skyfield={len(sk_events)}")
 
-for (my_name, my_t), (sk_name, sk_t) in zip(my_events, sk_events):
-    diff_s = (my_t - sk_t) * 86400.0  #time difference is in days, convert to seconds
-    flag = "" if my_name == sk_name else "  <-- event type mismatch!"
-    print(f"{my_name:4s}  mine {my_t.utc_iso(places=2)}  "
-          f"skyfield {sk_t.utc_iso(places=2)}  diff {diff_s:+.2f} s{flag}")
+# MAIN PROGRAM
+def main():
+    try:
+        sat = load_satellite(CATNR)
+    except RuntimeError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    ts = load.timescale()
+    t = ts.now()
+
+    print("Satellite:", sat)                    # prints satellite catnr
+    print("Epoch (UTC):", sat.epoch.utc_iso())  # prints epoch (timestamp at which TLE is fully accurate)
+    print(f"TLE age: {t - sat.epoch:.2f} days") # prints days since epoch (when orbit was measured)
+
+    observer = make_observer()
+    difference = sat - observer
+
+    elev, az, dist_km, range_rate = current_position(difference, t, observer)
+    print(f"\nElevation:  {elev:.2f}°")
+    print(f"Azimuth:    {az:.2f}°")
+    print(f"Distance:   {dist_km:.1f} km")
+    print(f"Range rate: {range_rate:.3f} km/s")
+
+    times = sample_times(ts, t, WINDOW_HOURS, STEP_MINUTES)
+
+    print(f"\nHorizon crossings in the next {WINDOW_HOURS} h (UTC):") # prints all RISE/SET events in the next WINDOW_HOURS
+    for event, when in find_crossings(difference, times):
+        print(f"{event:4s}: {when.utc_iso(places=2)}")
+
+
+# only run main() when this file is run directly, not when it is imported
+if __name__ == "__main__":
+    main()
