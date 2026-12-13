@@ -75,4 +75,4 @@
 
 ![FM station received in SDR++](docs/images/fm_station_working.png)
 
-Next: install SatDump and prepare for the first Meteor-M pass (outdoors).
+- SatDump 1.2.2 (portable) installed; use satdump-ui.exe. RTL-SDR V4 recognised, FM station visible in Recorder tab.
