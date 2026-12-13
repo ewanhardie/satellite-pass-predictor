@@ -63,65 +63,66 @@
 ![Passes with max elevation and labels](docs/images/DAYNIGHT_MAXEL.png)
 
 
-## 13 Dec 2026: Hardware test (FM radio and SatDump setup)
+## 13 Dec 2026: hardware test, directions and sky plot
 
+### Hardware test (FM radio and SatDump)
 - Installed the WinUSB driver for the RTL-SDR with Zadig
   (device "Bulk-In, Interface (Interface 0)", USB ID 0BDA 2838).
 - Installed SDR++ (v1.3.2). It recognises the RTL-SDR Blog V4 natively,
   so no extra driver file was needed.
 - FM test indoors: dipole arms horizontal in a straight line, received a station
   at 100.4 MHz in WFM mode, clearly audible even at 0 dB gain.
-- Whole receive chain confirmed working: antenna -> coax-> dongle-> driver -> software.
+- Whole receive chain confirmed working: antenna -> coax -> dongle -> driver -> software.
+- SatDump 1.2.2 (portable) installed; use `satdump-ui.exe` (`satdump.exe` is the
+  command-line version). RTL-SDR V4 recognised, FM station visible in the Recorder tab.
 
 ![FM station received in SDR++](docs/images/fm_station_working.png)
 
-- SatDump 1.2.2 (portable) installed; use satdump-ui.exe. RTL-SDR V4 recognised, FM station visible in Recorder tab.
+### Predictor: directions in the pass list
+- Added `azimuth_deg()` (satellite azimuth at a given time) and `compass()`
+  (azimuth -> 8-point direction: N, NE, E, ...), so each pass now shows where it
+  rises, peaks and sets, e.g. `RISE 09:50:25 N (355°)`.
+- `compass()` shifts the azimuth by 22.5° so each direction covers a 45° slice
+  centred on it, then wraps 360° back to N with `% 8`.
+- GOOD passes are now marked in green in the terminal (ANSI colour codes).
+
+### Sky plot (`skyplot.py`)
+- New script that reuses the functions from `track.py` and draws a polar sky plot
+  of the next GOOD pass (optionally daylight only, `ONLY_DAY`).
+- Plot convention: angle = azimuth (N at the top, clockwise like a compass),
+  distance from the centre = 90° - elevation, so the zenith is in the centre
+  and the horizon is the outer circle. Reads like a map, looking down.
+- Shows the path with direction arrows, RISE / MAX / SET markers with UTC times,
+  the max elevation, and the area above the 30° GOOD threshold.
+- First result: tonight's near-overhead pass (84°), rising SSE and setting NNW,
+  a northbound evening pass, as expected for a sun-synchronous orbit.
+
 
 ## 14 Dec 2026: first reception attempt (Meteor-M 2-3)
 
-### Pass
-| | Local (CET) | UTC |
-| --- | --- | --- |
-| Rise | 10:50:25 | 09:50:25 |
-| Max elevation **59.4°** | 10:58:05 | 09:58:05 |
-| Set | 11:05:36 | 10:05:36 |
+**Pass:** 10:50 – 11:06 (local), highest at **10:58** (59°). Daylight, so a colour image.
+**Place:** Delftse Hout, open sky.
 
-Location: Delftse Hout (52.02 N, 4.38 E). DAY pass, so visible + IR channels expected.
+![Sky plot of a near-overhead pass](docs/images/skyplot_2026-12-13_overhead.png)
 
-### Morning checklist (at home)
-- [ ] Re-run `track.py` (fresh TLE) and confirm the pass times
-- [ ] Check Meteor-M 2-3 status: github.com/happysat/Meteor-M-N-2-3-Satellite-Operational-Status
-  - Frequency: ______ MHz (137.9 or 137.1)
-  - Rate: ______ (72k or 80k)
-- [ ] Laptop fully charged, enough disk space for a few GB of recording
-- [ ] Pack: dongle, antenna base + 2 long elements, 3 m cable, tripod, tape measure, phone (compass + level)
 
-### Timeline
-- **10:30** arrive, find an open spot with as much sky as possible
-- **10:35** antenna set up
-- **10:45** SatDump running, processing started, recording on
-- **10:50–11:06** pass; best signal expected around 10:54–11:02
+### Before leaving (09:45)
+1. Run `track.py`: check the 09:50 UTC pass is `[GOOD]` `DAY`, and note where it rises: ____
+2. Status page (github.com/happysat/Meteor-M-N-2-3-Satellite-Operational-Status):
+   frequency ______ MHz, rate ______ (72k/80k)
+3. Laptop charged. Pack: dongle, antenna + long arms, cable, tripod, tape measure, phone
 
-### Antenna
-- Arms **53 cm** each (measured from the base), V at **120°** (tips **~92 cm** apart)
-- Horizontal, arms along **north–south** (phone compass)
-- Bias-T **off**
+### On site (10:30)
+1. **Antenna:** arms 53 cm, V shape with tips ~92 cm apart, flat, pointing north–south
+2. **SatDump** (`satdump-ui.exe` → Recorder):
+   - RTL-SDR, 1.024 MSPS, frequency from step 2, gain ~30 dB, bias-T off
+   - Pipeline: METEOR M2-x LRPT (72k/80k), recording on
+3. Press **Start** at **10:45**
 
-### SatDump (satdump-ui.exe, Recorder tab)
-- Source: RTL-SDR Blog V4, samplerate **1.024 MSPS**
-- Frequency: from status page; gain ~**30–35 dB**, AGC off
-- Pipeline: **METEOR M2-x LRPT** (72k or 80k, from status page)
-- Output: `ground-station\recordings\` (outside the repo); baseband recording **on**
+### During the pass
+Look for a sloping line in the waterfall, then **4 dots** in the constellation.
 
-### What to watch during the pass
-- Sloping band in the waterfall (Doppler shift)
-- Constellation: cloud -> **4 dots** when the signal is good
-- SNR and sync status (synced = data is being decoded)
-- Image building up line by line
-
-### Results (fill in afterwards)
-- Gain used: ______
-- Signal first seen at ______, lost at ______
-- Max SNR: ______
+### Afterwards
 - Image: none / partial / full
-- What went well / what to change next time:
+- Gain used: ____
+- Notes:
