@@ -63,7 +63,7 @@
 ![Passes with max elevation and labels](docs/images/DAYNIGHT_MAXEL.png)
 
 
-## 13 Dec 2026: Phase 2 start, hardware test
+## 13 Dec 2026: Hardware test (FM radio and SatDump setup)
 
 - Installed the WinUSB driver for the RTL-SDR with Zadig
   (device "Bulk-In, Interface (Interface 0)", USB ID 0BDA 2838).
@@ -76,3 +76,52 @@
 ![FM station received in SDR++](docs/images/fm_station_working.png)
 
 - SatDump 1.2.2 (portable) installed; use satdump-ui.exe. RTL-SDR V4 recognised, FM station visible in Recorder tab.
+
+## 14 Dec 2026: first reception attempt (Meteor-M 2-3)
+
+### Pass
+| | Local (CET) | UTC |
+| --- | --- | --- |
+| Rise | 10:50:25 | 09:50:25 |
+| Max elevation **59.4°** | 10:58:05 | 09:58:05 |
+| Set | 11:05:36 | 10:05:36 |
+
+Location: Delftse Hout (52.02 N, 4.38 E). DAY pass, so visible + IR channels expected.
+
+### Morning checklist (at home)
+- [ ] Re-run `track.py` (fresh TLE) and confirm the pass times
+- [ ] Check Meteor-M 2-3 status: github.com/happysat/Meteor-M-N-2-3-Satellite-Operational-Status
+  - Frequency: ______ MHz (137.9 or 137.1)
+  - Rate: ______ (72k or 80k)
+- [ ] Laptop fully charged, enough disk space for a few GB of recording
+- [ ] Pack: dongle, antenna base + 2 long elements, 3 m cable, tripod, tape measure, phone (compass + level)
+
+### Timeline
+- **10:30** arrive, find an open spot with as much sky as possible
+- **10:35** antenna set up
+- **10:45** SatDump running, processing started, recording on
+- **10:50–11:06** pass; best signal expected around 10:54–11:02
+
+### Antenna
+- Arms **53 cm** each (measured from the base), V at **120°** (tips **~92 cm** apart)
+- Horizontal, arms along **north–south** (phone compass)
+- Bias-T **off**
+
+### SatDump (satdump-ui.exe, Recorder tab)
+- Source: RTL-SDR Blog V4, samplerate **1.024 MSPS**
+- Frequency: from status page; gain ~**30–35 dB**, AGC off
+- Pipeline: **METEOR M2-x LRPT** (72k or 80k, from status page)
+- Output: `ground-station\recordings\` (outside the repo); baseband recording **on**
+
+### What to watch during the pass
+- Sloping band in the waterfall (Doppler shift)
+- Constellation: cloud -> **4 dots** when the signal is good
+- SNR and sync status (synced = data is being decoded)
+- Image building up line by line
+
+### Results (fill in afterwards)
+- Gain used: ______
+- Signal first seen at ______, lost at ______
+- Max SNR: ______
+- Image: none / partial / full
+- What went well / what to change next time:

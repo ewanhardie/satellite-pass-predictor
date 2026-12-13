@@ -11,9 +11,9 @@ from skyfield.api import load, wgs84
 
 # SETTINGS
 
-LATITUDE = 50.85 # observer location set to: Brussels
-LONGITUDE = 4.35
-ELEVATION_M = 75.0
+LATITUDE = 52.02  # observer location set to: Delft (Delftse Hout)
+LONGITUDE = 4.38
+ELEVATION_M = 0.0
 
 CATNR = 57166            # METEOR-M2 3 catalogue number
 MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
