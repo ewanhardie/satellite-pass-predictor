@@ -58,7 +58,21 @@
   Above 0° = DAY (visible + IR channels), below = NIGHT (IR only).
 - Decided not to fully validate the max elevation: the method is simple and near the top
   the curve is flat, so a few seconds' error in time barely changes the elevation.
+- Created preliminary README
 
 ![Passes with max elevation and labels](docs/images/DAYNIGHT_MAXEL.png)
 
-Phase 1 pass predictor complete. Next: first README, then Phase 2 (FM test with the dongle).
+
+## 13 Dec 2026: Phase 2 start, hardware test
+
+- Installed the WinUSB driver for the RTL-SDR with Zadig
+  (device "Bulk-In, Interface (Interface 0)", USB ID 0BDA 2838).
+- Installed SDR++ (v1.3.2). It recognises the RTL-SDR Blog V4 natively,
+  so no extra driver file was needed.
+- FM test indoors: dipole arms horizontal in a straight line, received a station
+  at 100.4 MHz in WFM mode, clearly audible even at 0 dB gain.
+- Whole receive chain confirmed working: antenna -> coax-> dongle-> driver -> software.
+
+![FM station received in SDR++](docs/images/fm_station_working.png)
+
+Next: install SatDump and prepare for the first Meteor-M pass (outdoors).
