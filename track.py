@@ -9,6 +9,9 @@ import sys
 import numpy as np
 from skyfield.api import load, wgs84
 
+GREEN = "\033[32m"  # ANSI code: switch text colour to green
+RESET = "\033[0m"   # ANSI code: back to the normal colour
+
 # SETTINGS
 
 LATITUDE = 52.02  # observer location set to: Delft (Delftse Hout)
@@ -135,6 +138,17 @@ def sun_elevation(eph, observer, t):
     alt, _, _ = (earth + observer).at(t).observe(sun).apparent().altaz() # earth + observer gives position in the solar system, which is then compared to the sun's position
     return alt.degrees
 
+def azimuth_deg(difference, t):
+    """Returns azimuth (deg) of the satellite at time t."""
+    _, az, _ = difference.at(t).altaz()
+    return az.degrees
+
+def compass(az):
+    """Turn an azimuth in degrees into an 8-point compass direction."""
+    directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    i = int((az + 22.5) // 45) % 8  # shift by half a slice, 45 deg per slice, wrap 360 back to N
+    return directions[i]
+
 # MAIN PROGRAM
 def main():
     try:
@@ -165,19 +179,25 @@ def main():
 
     print(f"\nHorizon crossings in the next {WINDOW_HOURS} h (UTC):") # prints all RISE/SET events in the next WINDOW_HOURS
     for event, when in events:
-        print(f"{event:4s}: {when.utc_iso(places=2)}")
+        print(f"{event:4s} {when.utc_iso(places=2)}")
 
     passes = make_passes(events) # gets all passes
-    print(f"\nComplete passes: {len(passes)}") # prints number of complete passes
-    for rise, set_ in passes: # prints all complete passes timestamps
+    print(f"\nCOMPLETE PASSES: {len(passes)}") # prints number of complete passes
+    for rise, set_ in passes: # prints all complete passes timestamps with directions
         t_max, el_max = max_elevation(difference, ts, rise, set_)
-        marker = "GOOD" if el_max >= MIN_MAX_ELEVATION_DEG else "" # highlights passes that reach a maximum elevation above the minimum setting
+        marker = f"{GREEN}[GOOD]{RESET}" if el_max >= MIN_MAX_ELEVATION_DEG else "" # highlights passes that reach a maximum elevation above the minimum setting
 
         sun_el = sun_elevation(eph, observer, t_max)
-        light = "DAY" if sun_el >= 0 else "NIGHT" # marks every pass as DAY or NIGHT depending on sun_el
-        print(f"RISE {rise.utc_strftime('%H:%M:%S')}  " 
-            f"MAX ELEVATION {t_max.utc_strftime('%H:%M:%S')} {el_max:5.1f}deg  "
-            f"SET {set_.utc_strftime('%H:%M:%S')} {light:5s} {marker}")
+        light = "DAY" if sun_el >= 0 else "NIGHT"
+
+        az_rise = azimuth_deg(difference, rise)
+        az_max = azimuth_deg(difference, t_max)
+        az_set = azimuth_deg(difference, set_)
+
+        print(f"RISE {rise.utc_strftime('%H:%M:%S')} {compass(az_rise):2s} ({az_rise:3.0f}°)  "
+              f"MAX ELEVATION {t_max.utc_strftime('%H:%M:%S')} {el_max:5.1f}° {compass(az_max):2s} ({az_max:3.0f}°)  "
+              f"SET {set_.utc_strftime('%H:%M:%S')} {compass(az_set):2s} ({az_set:3.0f}°)  "
+              f"{light:6s} {marker}")
 
 
 # only run main() when this file is run directly, not when it is imported
