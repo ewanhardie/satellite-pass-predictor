@@ -4,15 +4,14 @@
 ![Skyfield](https://img.shields.io/badge/orbits-Skyfield%20%2F%20SGP4-1f6feb)
 ![NumPy](https://img.shields.io/badge/numerics-NumPy-013243?logo=numpy&logoColor=white)
 
-Predicts when a satellite will pass over a ground station, how high it will climb, and whether the pass is worth receiving, using my own root-finding algorithm on top of SGP4 orbit propagation.
+Predicts when a satellite will pass over a ground station, using a custom root-finding algorithm on top of SGP4 orbit propagation. Rise and set times are found to sub-second precision for a configurable time window, and each pass is checked against a minimum peak elevation to decide whether it is worth receiving.
 
-This is the first part of a DIY ground station for receiving images directly from **Meteor-M** weather satellites (LRPT, ~137 MHz) with an RTL-SDR. The predictor decides *when* to point the antenna at the sky.
-
+This is the first part of a home-built ground station for receiving images directly from **Meteor-M** weather satellites (LRPT, ~137 MHz) with an RTL-SDR. The predictor decides *when* to point the antenna at the sky; reception and signal analysis follow in later phases.
 
 ## Features
 
 - **Live position:** elevation, azimuth, slant range and range rate of the satellite as seen from the ground station
-- **Rise and set times** for the next 24 h, refined to sub-second precision with a custom bisection search
+- **Rise and set times** for the next 24 hours, refined to sub-second precision with a custom bisection search
 - **Pass analysis:** pairs crossings into complete passes and finds each pass's maximum elevation
 - **Reception filter:** marks passes that climb above 30° as `GOOD`
 - **Daylight check:** labels each pass `DAY` or `NIGHT` from the Sun's elevation at closest approach (visible channels need sunlight; infrared works at night)
@@ -26,7 +25,7 @@ flowchart LR
     A[TLE from CelesTrak] --> B[SGP4 propagation<br/>via Skyfield]
     B --> C[Elevation sampled<br/>every 60 s for 24 h]
     C --> D[Detect sign changes<br/>= horizon crossings]
-    D --> E[Bisection to<br/>&lt; 1 s]
+    D --> E[Bisection to<br/>under 1 s]
     E --> F[Pair RISE/SET<br/>into passes]
     F --> G[Max elevation,<br/>GOOD and DAY/NIGHT]
 ```
@@ -101,11 +100,16 @@ satellite-pass-predictor/
 └── docs/images/    # screenshots of outputs
 ```
 
-## Roadmap
+## Project roadmap
 
-- [x] **Phase 1: Pass predictor** with validated rise/set times, maximum elevation and reception filters
-- [ ] **Phase 2: First image:** receive and decode a Meteor-M LRPT pass with an RTL-SDR and V-dipole
-- [ ] **Phase 3: Make it mine:** build a QFH antenna, automate reception on a Raspberry Pi, and compare measured Doppler shift with the predicted range rate, Δf = −(ṙ/c)·f
+- [x] **Pass predictor:** validated rise/set times, maximum elevation and reception filters
+- [ ] **First image:** receive and decode a Meteor-M LRPT pass with an RTL-SDR and V-dipole
+- [ ] **Automation:** schedule and record passes automatically on a Raspberry Pi
+- [ ] **Link budget:** compare predicted and measured signal strength over a pass
+- [ ] **Doppler analysis:** estimate the TLE's along-track error from the measured Doppler shift, Δf = −(ṙ/c)·f
+- [ ] **Wind analysis:** derive cloud motion from consecutive Meteor-M 2-3 and 2-4 passes
+- [ ] **Cloud-top height:** from infrared cloud-top temperatures and radiosonde profiles
+- [ ] **Image website:** publish received images automatically
 
 ## Acknowledgements
 
