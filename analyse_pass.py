@@ -1,6 +1,8 @@
 import re
 import sys
 from datetime import datetime, timezone
+from collections import Counter
+from skyfield.api import load
 
 import numpy as np
 import track
@@ -24,6 +26,7 @@ def parse_log(log_path):
 
     readings = [] # list of readings (one dict each)
     current_gain = None
+    pending_sync = None # holds a Viterbi line (=synced status) that arrived before its SNR line (the two are written by different threads, so the order can swap)
 
     with open(log_path, encoding="utf-8") as f: # opens the log file for reading
         for line in f: # one line of the file at a time is checked
@@ -36,23 +39,58 @@ def parse_log(log_path):
                     "time": parse_time(SNR_LINE.search(line).group(1)), # group(1) takes the value in the first pair of brackets in SNR_LINE (time)
                     "snr": float(SNR_LINE.search(line).group(2)), # group(2) then takes the snr value
                     "gain": current_gain,
-                    "synced": None,   # filled in by the Viterbi line that follows (boolean type)
+                    "synced": None,   # filled in by the Viterbi line with the same timestamp (boolean type)
                     "ber": None,
                 })
+                if pending_sync and pending_sync["time"] == readings[-1]["time"]: # the Viterbi line for this second came first, so use it now
+                    readings[-1]["synced"] = pending_sync["synced"]
+                    readings[-1]["ber"] = pending_sync["ber"]
+                pending_sync = None
                 continue
 
-            if SYNC_LINE.search(line) and readings: # check if line is a sync reading and readings is not empty (prevents Viterbi line showing up before any snr line, then there would be no reading to fill in)
-                readings[-1]["synced"] = SYNC_LINE.search(line).group(2) == "SYNCED" # check if the group(2) value reads SYNCED, and set the last appended reading to True/False
-                readings[-1]["ber"] = float(SYNC_LINE.search(line).group(3)) # set the last appended ber reading to group(3) value
+            if SYNC_LINE.search(line): # check if line is a sync reading
+                sync_time = parse_time(SYNC_LINE.search(line).group(1)) # timestamp of this Viterbi line
+                synced = SYNC_LINE.search(line).group(2) == "SYNCED" # check if the group(2) value reads SYNCED (True/False)
+                ber = float(SYNC_LINE.search(line).group(3)) # group(3) is the ber value
+                if readings and readings[-1]["time"] == sync_time: # normal case: the SNR line with the same timestamp came first
+                    readings[-1]["synced"] = synced # set the last appended sycned reading to True/False
+                    readings[-1]["ber"] = ber # set the last appended ber reading
+                else: # the SNR line for this second hasn't arrived yet, so keep the values until it does
+                    pending_sync = {"time": sync_time, "synced": synced, "ber": ber}
     return readings
 
 def filter_readings(readings):
     """Returns only the readings that can be trusted for the link budget (readings that are synced)"""
     synced = [r for r in readings if r["synced"]] # new list with only synced readings
     gains = [r["gain"] for r in synced] # new list with gains with synced readins
-    return synced
+    main_gain = Counter(gains).most_common(1)[0][0] # most common gain among synced readings
+    readings_at_main_gain = [r for r in synced if r["gain"] == main_gain] # only readings at the most common gain
+    return readings_at_main_gain
+
+def add_geometry(readings, sat, observer):
+    """Adds satellite elevation (deg), azimuth (deg), range (km) and range rate (km/s) to each reading."""
+    ts = load.timescale()        # Skyfield timescale
+    difference = sat - observer  # satellite position relative to the ground station (same as in track.py's main)
+    for r in readings:
+        t = ts.from_datetime(r["time"])  # turn the UTC datetime into Skyfield time
+        elev, az, dist_km, range_rate = track.current_position(difference, t, observer)
+        r["elevation"] = elev
+        r["azimuth"] = az
+        r["range_km"] = dist_km
+        r["range_rate"] = range_rate
+    return readings
 
 if __name__ == "__main__": # runs only if file was started directly
     readings = parse_log(sys.argv[1]) # takes log path in command line (with path adress in double quotes)
     synced = [r for r in readings if r["synced"]]
-    print(len(readings), "readings,", len(synced), "synced") # prints number of readings and synced
+    kept = filter_readings(readings)
+    print(f"{len(readings)} readings, {len(synced)} synced, {len(kept)} kept for link budget analysis\n") # summary on one line
+
+    sat = track.load_satellite(track.CATNR)
+    observer = track.make_observer()
+    add_geometry(kept, sat, observer)
+
+    print(f"{'TIME (UTC)':>10}  {'SNR (dB)':>8}  {'ELEV (deg)':>10}  {'AZ (deg)':>8}  {'RANGE (km)':>10}") # table header
+    print("-" * 54) # line under the header
+    for r in kept: # shows every kept reading with geometry, one row each
+        print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}')
