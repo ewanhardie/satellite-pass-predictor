@@ -101,18 +101,20 @@
 ## 14 Dec 2026: first reception attempt (Meteor-M 2-3)
 
 **Pass:** 10:50 – 11:06 (local), highest at **10:58** (59°). Daylight, so a colour image.
+
 **Location:** Delftse Hout, open sky.
 
-![Sky plot of a near-overhead pass](docs/images/skyplot_2026-12-13_overhead.png)
+![Sky plot of the 14 Dec pass (59°)](docs/images/skyplot_2026-12-13_overhead.png)
 
 ### Before reception
-1. Run `track.py`: check the 09:50 UTC pass is `[GOOD]` `DAY`, and note where it rises: ____
+1. Run `track.py`: check the 09:50 UTC pass is `[GOOD]` `DAY`, and note where it rises: N
 2. Status page (github.com/happysat/Meteor-M-N-2-3-Satellite-Operational-Status):
-   frequency (MHz) = , rate (72k/80k) = 
+   frequency (MHz) = 137.9, rate (72k/80k) = 72k
 3. Pack: dongle, antenna + long arms, cable, tripod, tape measure, phone
 
 ### On site (10:30)
 1. **Antenna:** arms 53 cm, V shape with tips 92 cm apart (120deg), flat, pointing north–south
+
 2. **SatDump** (`satdump-ui.exe` -> Recorder):
    - RTL-SDR, 1.024 MSPS, frequency from step 2, gain ~30 dB, bias-T off
    - Pipeline: METEOR M2-x LRPT (72k/80k), recording on
@@ -132,9 +134,14 @@ Look for a sloping line in the waterfall, then **4 dots** in the constellation.
 ## 15 Dec 2026: first full pass (Meteor-M 2-3)
 
 **Pass:** RISE 10:27:08 N, MAX 10:34:48 (86.6°), SET 10:42:29 S (local time; track.py prints UTC). Daylight.
+
+![Sky plot of the 15 Dec pass](docs/images/skyplot_2026-12-14_overhead.png)
+
 **Place:** Delftse Hout, near a tree (see below)
-**Setup:** 137.9 MHz, METEOR M2-x LRPT 72k, 1.024 MSPS, LNA gain 37.2 dB
-(started at 42.1, lowered to reduce overload risk), AGC and bias-T off.
+
+**Setup:** 137.9 MHz, METEOR M2-x LRPT 72k, 1.024 MSPS, AGC and bias-T off.
+Gain: started at 36.4 dB, changed several times between 10:28 and 10:31 (up to 49.6), then fixed at 37.2 dB from 10:31.
+Opened SatDump online before leaving, so TLEs were current and the map overlay worked.
 
 ### Result
 - Image data from 10:30:38 to 10:38:09: 7.5 min, 3x yesterday. One strip from Norway to Spain.
@@ -150,4 +157,34 @@ Look for a sloping line in the waterfall, then **4 dots** in the constellation.
 | 10:36:34 | −4.69 kHz    | −2.17 kHz         | −2.52 kHz |
 
 The offset is constant, so SatDump's Freq = Doppler + offset. About 18 ppm: too large for the V4's 1 ppm crystal, so probably the satellite's transmitter. Confirm with the full time series.
+Predicted Doppler computed with Skyfield from the TLE in `product.cbor`, observer at Delftse Hout. To redo with track.py.
+
+
+
+### Link budget, first results (`analyse_pass.py`)
+
+New script that analyses one pass folder:
+1. Finds the SatDump log; if it's not in the pass folder, copies it from SatDump's log folder (SatDump deletes logs after 3 days)
+2. Reads SNR, sync status and gain every 10 s. Lines are paired by timestamp, because SatDump's demodulator
+   and decoder run in separate threads and sometimes write their lines in swapped order (happened once at 09:35:40 UTC)
+3. Keeps only synced readings at the main gain: 43 of 82 today
+4. Adds elevation, azimuth and range for each reading using track.py
+5. Fits SNR = C − FSPL (C = 144.4 dB) and computes the residual (measured − model) for each reading
+6. Saves `link_budget.png` and `sky_map.png` in the pass folder
+
+**Results:**
+- Rising half (from N): mostly 1–3 dB above the model. Setting half (towards S, behind the tree): 0–5 dB below.
+  At the same elevation the south is ~4–6 dB weaker, so the tree costs signal, not just distance.
+- Dip at the highest point: residual about −4 dB at 87° (822 km), the opposite of what path loss predicts.
+  Possible causes: the satellite's antenna pattern, the dipole's pattern.
+- Lock lost at ~22° in the SSW while the satellite was still up (grey dots in the sky map).
+- North side below 17° not usable: the gain was being changed until 10:31.
+
+![Link budget, 15 Dec 2026](docs/images/link_budget_dec15.png)
+![Sky map, 15 Dec 2026](docs/images/sky_map_dec15.png)
+
+**Lessons:**
+- Set the gain before processing and don't touch it during the pass
+- Stop processing only after LOS
+- Set up in open sky, at least 10 m from trees
 
