@@ -3,7 +3,8 @@ import sys
 from datetime import datetime, timezone
 from collections import Counter
 from skyfield.api import load
-
+import glob
+import shutil
 import os
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
@@ -19,6 +20,7 @@ GAIN_LINE = re.compile(TIME + r".*Set RTL-SDR Gain to ([\d.]+)")
 
 c = 299792458 # speed of light in m/s
 FREQ_HZ = 137.9e6 # downlink frequency
+SATDUMP_LOG_DIR = os.path.join(os.environ["APPDATA"], "satdump") if "APPDATA" in os.environ else os.path.expanduser("~/.config/satdump") # where SatDump writes its logs (different for Windows/Linux)
 
 
 def parse_time(text):
@@ -26,6 +28,26 @@ def parse_time(text):
 
     return datetime.strptime(text, "%H:%M:%S - %d/%m/%Y").replace(tzinfo=timezone.utc)
 
+def find_log(pass_folder):
+    """Returns the path of the SatDump log for this pass. Looks in the pass folder first; if it isn't there,
+    searches SatDump's own log folder for the log that created this pass folder and copies it in."""
+
+    pass_folder = os.path.normpath(pass_folder) # removes a trailing slash, so basename below works
+    logs_here = glob.glob(os.path.join(pass_folder, "satdump-*.log")) # logs already in the pass folder
+    if len(logs_here) == 1: # check for log in the pass folder
+        return logs_here[0]
+    if len(logs_here) > 1: # case where there are more than 1 logs in the folder
+        sys.exit(f"More than one SatDump log in {pass_folder}: {logs_here}. Keep only the one for this pass.")
+
+    folder_name = os.path.basename(pass_folder) # e.g. "2026-12-15_09-25_meteor_m2-x_lrpt_137.9 MHz"
+    for log in glob.glob(os.path.join(SATDUMP_LOG_DIR, "satdump-*.log")): # every log SatDump still has
+        with open(log, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if "Generated folder name" in line and folder_name in line: # this log created the pass folder
+                    copy = shutil.copy2(log, pass_folder) # archive it in the pass folder (SatDump deletes logs after 3 days)
+                    print(f"Copied {os.path.basename(log)} from SatDump's log folder into the pass folder\n")
+                    return copy
+    sys.exit(f"No SatDump log found for {folder_name} in {SATDUMP_LOG_DIR}. SatDump deletes logs after 3 days.")
 
 def parse_log(log_path):
     """This function parses the log of a recorded pass, returning one reading per SNR line.
@@ -179,7 +201,9 @@ def make_sky_map(readings, no_lock, out_path):
     print(f"Sky map saved to {out_path}")
 
 if __name__ == "__main__": # runs only if file was started directly
-    readings = parse_log(sys.argv[1]) # takes log path in command line (with path adress in double quotes)
+    pass_folder = sys.argv[1] # takes the pass folder in command line (with path adress in double quotes)
+    log_path = find_log(pass_folder) # the SatDump log for this pass (copied in from SatDump's log folder if needed)
+    readings = parse_log(log_path)    
     synced = [r for r in readings if r["synced"]]
     kept = filter_readings(readings)
     print(f"{len(readings)} readings, {len(synced)} synced, {len(kept)} kept for link budget analysis\n") # summary on one line
@@ -191,7 +215,7 @@ if __name__ == "__main__": # runs only if file was started directly
     observer = track.make_observer()
     add_geometry(readings, sat, observer) # geometry for every reading, not only the kept ones (kept readings are the same dicts, so they get it too)
     no_lock = [r for r in readings if not r["synced"] and r["elevation"] > 0 and r["gain"] == kept[0]["gain"]] # satellite up, same gain as the kept readings, but no lock
-    print(f"{len(no_lock)} readings with the satellite up but no lock\n")
+    print(f"{len(no_lock)} no lock readings\n")
     C = fit_and_residuals(kept)
     print(f"Fitted C = SNR + FSPL = {C:.1f} dB\n")
 
@@ -200,8 +224,8 @@ if __name__ == "__main__": # runs only if file was started directly
     for r in kept: # shows every kept reading with geometry, one row each
         print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}  {r["model"]:10.1f}  {r["residual"]:+10.1f}')
     
-    out_path = os.path.join(os.path.dirname(sys.argv[1]), "link_budget.png") # save next to the log, in the pass folder
+    out_path = os.path.join(pass_folder, "link_budget.png") # save in the pass folder
     make_plots(kept, C, out_path)
 
-    sky_path = os.path.join(os.path.dirname(sys.argv[1]), "sky_map.png") # also save next to the log, in the pass folder
+    sky_path = os.path.join(pass_folder, "sky_map.png") # also save in the pass folder
     make_sky_map(kept, no_lock, sky_path)
