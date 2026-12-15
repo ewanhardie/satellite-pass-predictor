@@ -101,20 +101,19 @@
 ## 14 Dec 2026: first reception attempt (Meteor-M 2-3)
 
 **Pass:** 10:50 – 11:06 (local), highest at **10:58** (59°). Daylight, so a colour image.
-**Place:** Delftse Hout, open sky.
+**Location:** Delftse Hout, open sky.
 
 ![Sky plot of a near-overhead pass](docs/images/skyplot_2026-12-13_overhead.png)
 
-
-### Before leaving (09:45)
+### Before reception
 1. Run `track.py`: check the 09:50 UTC pass is `[GOOD]` `DAY`, and note where it rises: ____
 2. Status page (github.com/happysat/Meteor-M-N-2-3-Satellite-Operational-Status):
-   frequency ______ MHz, rate ______ (72k/80k)
-3. Laptop charged. Pack: dongle, antenna + long arms, cable, tripod, tape measure, phone
+   frequency (MHz) = , rate (72k/80k) = 
+3. Pack: dongle, antenna + long arms, cable, tripod, tape measure, phone
 
 ### On site (10:30)
-1. **Antenna:** arms 53 cm, V shape with tips ~92 cm apart, flat, pointing north–south
-2. **SatDump** (`satdump-ui.exe` → Recorder):
+1. **Antenna:** arms 53 cm, V shape with tips 92 cm apart (120deg), flat, pointing north–south
+2. **SatDump** (`satdump-ui.exe` -> Recorder):
    - RTL-SDR, 1.024 MSPS, frequency from step 2, gain ~30 dB, bias-T off
    - Pipeline: METEOR M2-x LRPT (72k/80k), recording on
 3. Press **Start** at **10:45**
@@ -123,6 +122,32 @@
 Look for a sloping line in the waterfall, then **4 dots** in the constellation.
 
 ### Afterwards
-- Image: none / partial / full
-- Gain used: ____
-- Notes:
+- Image: partial (~2.5 min of sync, 10:58:20 – 11:00:40)
+- Gain used: 32.8–49.6 dB (mostly 49.6). Turning it down to 32.8 at 10:58:24 dropped SNR from 13 to 2 dB and lost sync; turning it back up recovered it. Lesson: set the gain before the pass and don't touch it. 
+- Notes: 
+  - Started the pipeline late (10:58 instead of 10:45). 
+  - Lost sync at 11:00:40, then stopped the device at 11:00:54, 5 min before LOS. 
+  - Peak SNR 14.2 dB, BER down to 0.006. 
+
+## 15 Dec 2026: first full pass (Meteor-M 2-3)
+
+**Pass:** RISE 10:27:08 N, MAX 10:34:48 (86.6°), SET 10:42:29 S (local time; track.py prints UTC). Daylight.
+**Place:** Delftse Hout, near a tree (see below)
+**Setup:** 137.9 MHz, METEOR M2-x LRPT 72k, 1.024 MSPS, LNA gain 37.2 dB
+(started at 42.1, lowered to reduce overload risk), AGC and bias-T off.
+
+### Result
+- Image data from 10:30:38 to 10:38:09: 7.5 min, 3x yesterday. One strip from Norway to Spain.
+- First image line at ~17° elevation (north); last at ~24° (south), ~4 min before LOS.
+- SNR 12.5 dB at 10:32 (peak 13.6 dB), BER 0.007, all Reed-Solomon blocks OK. Down to 7.0 dB at 10:36:34.
+- One 6 s dropout at 10:36:55 (~39° elevation, south): the black band near the bottom of the image.
+- Antenna was under a tree: the south half of the pass was weaker than the north half at similar range, so the tree blocked signal (not just path loss). Next time: open sky, at least 10 m from trees.
+
+### Doppler sanity check
+| Time     | SatDump Freq | Predicted Doppler | Offset    |
+|----------|--------------|-------------------|-----------|
+| 10:32:13 | +0.10 kHz    | +2.61 kHz         | −2.51 kHz |
+| 10:36:34 | −4.69 kHz    | −2.17 kHz         | −2.52 kHz |
+
+The offset is constant, so SatDump's Freq = Doppler + offset. About 18 ppm: too large for the V4's 1 ppm crystal, so probably the satellite's transmitter. Confirm with the full time series.
+
