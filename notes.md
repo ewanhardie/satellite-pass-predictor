@@ -104,7 +104,7 @@
 
 **Location:** Delftse Hout, open sky.
 
-![Sky plot of the 14 Dec pass (59°)](docs/images/skyplot_2026-12-13_overhead.png)
+![Sky plot of the 14 Dec pass (59°)](docs/images/skyplot_2026-12-14_overhead.png)
 
 ### Before reception
 1. Run `track.py`: check the 09:50 UTC pass is `[GOOD]` `DAY`, and note where it rises: N
@@ -135,7 +135,7 @@ Look for a sloping line in the waterfall, then **4 dots** in the constellation.
 
 **Pass:** RISE 10:27:08 N, MAX 10:34:48 (86.6°), SET 10:42:29 S (local time; track.py prints UTC). Daylight.
 
-![Sky plot of the 15 Dec pass](docs/images/skyplot_2026-12-14_overhead.png)
+![Sky plot of the 15 Dec pass (86.6°)](docs/images/skyplot_2026-12-15_overhead.png)
 
 **Place:** Delftse Hout, near a tree (see below)
 
