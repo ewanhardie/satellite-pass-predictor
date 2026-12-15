@@ -146,15 +146,52 @@ def make_plots(readings, C, out_path):
     fig.savefig(out_path, dpi=150)
     print(f"Plot saved to {out_path}")
 
+def make_sky_map(readings, no_lock, out_path):
+    """Polar sky plot of the pass: each kept reading at its azimuth and elevation, coloured by its residual,
+    and each reading where the satellite was up but there was no lock as a grey dot. Saves the figure to out_path."""
+    theta = np.radians([r["azimuth"] for r in readings]) # polar plot angle = azimuth, in rad
+    radius = [90 - r["elevation"] for r in readings]     # polar plot radius = 90 - elevation (zenith in the centre)
+    resid = [r["residual"] for r in readings]
+    limit = max(abs(x) for x in resid) # same range above and below 0, so 0 is always the middle colour
+
+    fig, ax = plt.subplots(subplot_kw={"projection": "polar"}, figsize=(7, 7)) # polar plot projection (same set-up as skyplot.py)
+    ax.set_theta_zero_location("N")     # north at the top
+    ax.set_theta_direction(-1)          # azimuth runs clockwise
+    ax.set_rlim(0, 90)                  # radius between 0 and 90deg
+    ax.set_thetagrids(range(0, 360, 45), ["N", "NE", "E", "SE", "S", "SW", "W", "NW"])
+    ax.set_rticks([30, 60, 90])
+    ax.set_yticklabels(["60°", "30°", "0°"])   # elevation labels
+    ax.set_rlabel_position(22.5)               # between N and NE, so they don't overlap the N
+
+    ax.plot(theta, radius, "-", color="grey", linewidth=1, alpha=0.5) # the track itself, thin line underneath the dots
+    dots = ax.scatter(theta, radius, c=resid, cmap="RdBu", vmin=-limit, vmax=limit, s=45, edgecolors="black", linewidths=0.3) # red = worse than model, blue = better
+    if no_lock: # satellite above the horizon but no lock: observed, but nothing decoded
+        ax.plot(np.radians([r["azimuth"] for r in no_lock]), [90 - r["elevation"] for r in no_lock], "o", color="grey", markersize=6, label="Satellite up, no lock")
+        ax.legend(loc="lower left", bbox_to_anchor=(-0.1, -0.1), fontsize=9)
+    ax.annotate("start", xy=(theta[0], radius[0]), xytext=(8, 0), textcoords="offset points", fontsize=9)
+    ax.annotate("end", xy=(theta[-1], radius[-1]), xytext=(8, 0), textcoords="offset points", fontsize=9)
+
+    cbar = fig.colorbar(dots, ax=ax, shrink=0.7, pad=0.08)
+    cbar.set_label("Residual: measured - model (dB)")
+    ax.set_title(f'Sky map of pass {readings[0]["time"].strftime("%d %b %Y")}: where the signal was better or worse than path loss predicts', fontsize=10, pad=20)
+
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    print(f"Sky map saved to {out_path}")
+
 if __name__ == "__main__": # runs only if file was started directly
     readings = parse_log(sys.argv[1]) # takes log path in command line (with path adress in double quotes)
     synced = [r for r in readings if r["synced"]]
     kept = filter_readings(readings)
     print(f"{len(readings)} readings, {len(synced)} synced, {len(kept)} kept for link budget analysis\n") # summary on one line
+    gains_used = sorted(set(r["gain"] for r in readings)) # every gain value that occurs in the log
+    if len(gains_used) > 1:
+        print(f"WARNING: gain changed during the session {gains_used}; readings at other gains are left out of the analysis\n")
 
     sat = track.load_satellite(track.CATNR)
     observer = track.make_observer()
-    add_geometry(kept, sat, observer)
+    add_geometry(readings, sat, observer) # geometry for every reading, not only the kept ones (kept readings are the same dicts, so they get it too)
+    no_lock = [r for r in readings if not r["synced"] and r["elevation"] > 0 and r["gain"] == kept[0]["gain"]] # satellite up, same gain as the kept readings, but no lock
+    print(f"{len(no_lock)} readings with the satellite up but no lock\n")
     C = fit_and_residuals(kept)
     print(f"Fitted C = SNR + FSPL = {C:.1f} dB\n")
 
@@ -162,5 +199,9 @@ if __name__ == "__main__": # runs only if file was started directly
     print("-" * 78) # line under the header
     for r in kept: # shows every kept reading with geometry, one row each
         print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}  {r["model"]:10.1f}  {r["residual"]:+10.1f}')
+    
     out_path = os.path.join(os.path.dirname(sys.argv[1]), "link_budget.png") # save next to the log, in the pass folder
     make_plots(kept, C, out_path)
+
+    sky_path = os.path.join(os.path.dirname(sys.argv[1]), "sky_map.png") # also save next to the log, in the pass folder
+    make_sky_map(kept, no_lock, sky_path)
