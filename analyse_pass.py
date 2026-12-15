@@ -4,6 +4,10 @@ from datetime import datetime, timezone
 from collections import Counter
 from skyfield.api import load
 
+import os
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+
 import numpy as np
 import track
 
@@ -103,6 +107,45 @@ def fit_and_residuals(readings):
         r["residual"] = r["snr"] - r["model"] # measured minus expected (negative means worse than expected)
     return C
 
+def make_plots(readings, C, out_path):
+    """Generates plots measured SNR against the FSPL model over time, and the residual against elevation. Saves figure to out_path."""
+
+    times = [r["time"] for r in readings]
+    snr = [r["snr"] for r in readings]
+    model = [r["model"] for r in readings]
+    top = max(readings, key=lambda r: r["elevation"]) # highest kept reading (closest approach, if the lock covered it)
+    rising = [r for r in readings if r["time"] <= top["time"]] # first half of the pass (up to the highest point)
+    setting = [r for r in readings if r["time"] > top["time"]] # second half of the pass (after the highest point)
+    rise_dir = track.compass(rising[0]["azimuth"]) if rising else "-" # direction of the first kept reading
+    set_dir = track.compass(setting[-1]["azimuth"]) if setting else "-" # direction of the last kept reading
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 8))
+
+    # plot 1: SNR over the pass, measured vs model
+    ax1.plot(times, snr, "o", label="Measured SNR (SatDump)")
+    ax1.plot(times, model, "-", label=f"FSPL model (C = {C:.1f} dB)")
+    ax1.axvline(top["time"], color="grey", linestyle="--", label=f'Highest point in data ({top["elevation"]:.0f}°)')
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=timezone.utc))
+    ax1.set_xlabel("Time (UTC)")
+    ax1.set_ylabel("SNR (dB)")
+    ax1.set_title(f'Pass of {times[0].strftime("%d %b %Y")}: measured SNR vs free-space path loss')
+    ax1.grid(alpha=0.3)
+    ax1.legend()
+
+    # plot 2: residual vs elevation, split into the half before and after the highest point
+    ax2.plot([r["elevation"] for r in rising], [r["residual"] for r in rising], "o", label=f"Rising half (from {rise_dir})")
+    ax2.plot([r["elevation"] for r in setting], [r["residual"] for r in setting], "s", label=f"Setting half (towards {set_dir})")
+    ax2.axhline(0, color="grey", linestyle="--") # zero line: exactly as the model predicts
+    ax2.set_xlabel("Elevation (deg)")
+    ax2.set_ylabel("Residual: measured - model (dB)")
+    ax2.set_title("Residual vs elevation")
+    ax2.grid(alpha=0.3)
+    ax2.legend()
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    print(f"Plot saved to {out_path}")
+
 if __name__ == "__main__": # runs only if file was started directly
     readings = parse_log(sys.argv[1]) # takes log path in command line (with path adress in double quotes)
     synced = [r for r in readings if r["synced"]]
@@ -119,3 +162,5 @@ if __name__ == "__main__": # runs only if file was started directly
     print("-" * 78) # line under the header
     for r in kept: # shows every kept reading with geometry, one row each
         print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}  {r["model"]:10.1f}  {r["residual"]:+10.1f}')
+    out_path = os.path.join(os.path.dirname(sys.argv[1]), "link_budget.png") # save next to the log, in the pass folder
+    make_plots(kept, C, out_path)
