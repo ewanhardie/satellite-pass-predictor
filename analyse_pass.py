@@ -13,6 +13,9 @@ SNR_LINE = re.compile(TIME + r".*SNR : ([\d.]+)dB")
 SYNC_LINE = re.compile(TIME + r".*Viterbi : (\w+) BER : ([\d.]+)")
 GAIN_LINE = re.compile(TIME + r".*Set RTL-SDR Gain to ([\d.]+)")
 
+c = 299792458 # speed of light in m/s
+FREQ_HZ = 137.9e6 # downlink frequency
+
 
 def parse_time(text):
     """Turns a SatDump log timestamp ("09:58:20 - 14/12/2026") into a UTC datetime in proper format"""
@@ -61,6 +64,7 @@ def parse_log(log_path):
 
 def filter_readings(readings):
     """Returns only the readings that can be trusted for the link budget (readings that are synced)"""
+
     synced = [r for r in readings if r["synced"]] # new list with only synced readings
     gains = [r["gain"] for r in synced] # new list with gains with synced readins
     main_gain = Counter(gains).most_common(1)[0][0] # most common gain among synced readings
@@ -69,6 +73,7 @@ def filter_readings(readings):
 
 def add_geometry(readings, sat, observer):
     """Adds satellite elevation (deg), azimuth (deg), range (km) and range rate (km/s) to each reading."""
+
     ts = load.timescale()        # Skyfield timescale
     difference = sat - observer  # satellite position relative to the ground station (same as in track.py's main)
     for r in readings:
@@ -80,6 +85,24 @@ def add_geometry(readings, sat, observer):
         r["range_rate"] = range_rate
     return readings
 
+def fspl_db(range_km, freq_hz):
+    """Returns free-space path loss (dB) over a distance range_km at frequency freq_hz."""
+
+    wavelength = c / freq_hz
+    d = range_km * 1000.0 # km to metres
+    return 20 * np.log10(4 * np.pi * d / wavelength) # FSPL formula
+
+def fit_and_residuals(readings):
+    """SNR + FSPL = constant. Fit constant C in SNR = C - FSPL, assigning model and residual to each reading"""
+
+    for r in readings:
+        r["fspl"] = fspl_db(r["range_km"], FREQ_HZ) # calculate FSPL for every reading
+    C = np.mean([r["snr"] + r["fspl"] for r in readings]) # average of snr + fspl over all readings
+    for r in readings:
+        r["model"] = C - r["fspl"] # SNR expected from path loss alone
+        r["residual"] = r["snr"] - r["model"] # measured minus expected (negative means worse than expected)
+    return C
+
 if __name__ == "__main__": # runs only if file was started directly
     readings = parse_log(sys.argv[1]) # takes log path in command line (with path adress in double quotes)
     synced = [r for r in readings if r["synced"]]
@@ -89,8 +112,10 @@ if __name__ == "__main__": # runs only if file was started directly
     sat = track.load_satellite(track.CATNR)
     observer = track.make_observer()
     add_geometry(kept, sat, observer)
+    C = fit_and_residuals(kept)
+    print(f"Fitted C = SNR + FSPL = {C:.1f} dB\n")
 
-    print(f"{'TIME (UTC)':>10}  {'SNR (dB)':>8}  {'ELEV (deg)':>10}  {'AZ (deg)':>8}  {'RANGE (km)':>10}") # table header
-    print("-" * 54) # line under the header
+    print(f"{'TIME (UTC)':>10}  {'SNR (dB)':>8}  {'ELEV (deg)':>10}  {'AZ (deg)':>8}  {'RANGE (km)':>10}  {'MODEL (dB)':>10}  {'RESID (dB)':>10}") # table header
+    print("-" * 78) # line under the header
     for r in kept: # shows every kept reading with geometry, one row each
-        print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}')
+        print(f'{r["time"].strftime("%H:%M:%S"):>10}  {r["snr"]:8.1f}  {r["elevation"]:10.1f}  {r["azimuth"]:8.1f}  {r["range_km"]:10.0f}  {r["model"]:10.1f}  {r["residual"]:+10.1f}')
