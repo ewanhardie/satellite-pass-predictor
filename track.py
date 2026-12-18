@@ -18,7 +18,7 @@ LATITUDE = 52.02  # observer location set to: Delft (Delftse Hout)
 LONGITUDE = 4.38
 ELEVATION_M = 0.0
 
-CATNR = 57166            # METEOR-M2 3 catalogue number
+CATNR = 57166            # default catalogue number: METEOR-M2 3, 57166. Meteor-M2 4: 59051
 MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
 WINDOW_HOURS = 24        # how far ahead to check for passes
 STEP_MINUTES = 1         # coarse sampling step (must be shorter than any pass)
@@ -151,8 +151,10 @@ def compass(az):
 
 # MAIN PROGRAM
 def main():
+    catnr = int(sys.argv[1]) if len(sys.argv) > 1 else CATNR # NORAD number from command line, else CATNR from SETTINGS
+
     try:
-        sat = load_satellite(CATNR)
+        sat = load_satellite(catnr)
     except RuntimeError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
