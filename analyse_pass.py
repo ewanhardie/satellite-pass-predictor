@@ -2,7 +2,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from collections import Counter
-from skyfield.api import load
+from skyfield.api import load, EarthSatellite
 import glob
 import shutil
 import os
@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 import numpy as np
+import cbor2
 import track
 
 # one pattern per line type. SatDump log lines awlays start with a timestamp "[HH:MM:SS - DD/MM/YYYY]"
@@ -48,6 +49,24 @@ def find_log(pass_folder):
                     print(f"Copied {os.path.basename(log)} from SatDump's log folder into the pass folder\n")
                     return copy
     sys.exit(f"No SatDump log found for {folder_name} in {SATDUMP_LOG_DIR}. SatDump deletes logs after 3 days.")
+
+def load_satellite_from_pass(pass_folder):
+    """Returns the satellite object from the TLE that SatDump saved in the pass folder (product.cbor).
+
+    This is the satellite that was actually received, with the orbit as known on that day.
+    Falls back to track.CATNR with a current TLE if no product.cbor in the folder holds a TLE.
+    """
+    for product in glob.glob(os.path.join(pass_folder, "*", "product.cbor")): # product.cbor sits in an instrument subfolder, e.g. MSU-MR
+        with open(product, "rb") as f:
+            data = cbor2.load(f)
+        tle = data.get("tle") # missing when SatDump had no TLEs (e.g. no internet before the pass)
+        if tle:
+            sat = EarthSatellite(tle["line1"], tle["line2"], tle["name"], load.timescale())
+            print(f"Satellite from product.cbor: {tle['name']} (NORAD {tle['norad']}), TLE epoch {sat.epoch.utc_strftime('%Y-%m-%d %H:%M')} UTC\n")
+            return sat
+
+    print(f"WARNING: no TLE found in product.cbor, using current TLE of default satellite {track.CATNR} instead\n")
+    return track.load_satellite(track.CATNR)
 
 def parse_log(log_path):
     """This function parses the log of a recorded pass, returning one reading per SNR line.
@@ -211,7 +230,7 @@ if __name__ == "__main__": # runs only if file was started directly
     if len(gains_used) > 1:
         print(f"WARNING: gain changed during the session {gains_used}; readings at other gains are left out of the analysis\n")
 
-    sat = track.load_satellite(track.CATNR)
+    sat = load_satellite_from_pass(pass_folder) # the satellite received in this pass, with that day's TLE
     observer = track.make_observer()
     add_geometry(readings, sat, observer) # geometry for every reading, not only the kept ones (kept readings are the same dicts, so they get it too)
     no_lock = [r for r in readings if not r["synced"] and r["elevation"] > 0 and r["gain"] == kept[0]["gain"]] # satellite up, same gain as the kept readings, but no lock

@@ -13,10 +13,12 @@ GREEN = "\033[32m"  # ANSI code: switch text colour to green
 RESET = "\033[0m"   # ANSI code: back to the normal colour
 
 # SETTINGS
-
-LATITUDE = 52.02  # observer location set to: Delft (Delftse Hout)
-LONGITUDE = 4.38
-ELEVATION_M = 0.0
+SITES = {                                   # ground station locations
+    "delft":    (52.02, 4.38, 0.0),         # Delftse Hout
+    "brussels": (50.846, 4.430, 0.0),       # Sint-Lambrechts-Woluwe
+}
+SITE = "brussels"                           # which site to use for predictions and pass analysis
+LATITUDE, LONGITUDE, ELEVATION_M = SITES[SITE]
 
 CATNR = 57166            # default catalogue number: METEOR-M2 3, 57166. Meteor-M2 4: 59051
 MAX_FILE_AGE_DAYS = 1.5  # redownload the TLE file when it is older than this
