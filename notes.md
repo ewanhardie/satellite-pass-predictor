@@ -188,3 +188,65 @@ New script that analyses one pass folder:
 - Stop processing only after LOS
 - Set up in open sky, at least 10 m from trees
 
+## 19 Dec 2026: automation software (scheduler)
+ 
+Goal: get from manual recordings to a station that predicts, records and analyses every pass on its own.
+No passes could be recorded for now, so everything was built and tested on the laptop with dry runs and fake passes.
+ 
+### SatDump from the command line
+- `satdump.exe live [pipeline] [output folder] --source rtlsdr --samplerate ... --frequency ... --gain ... --timeout ...`
+  records and decodes a pass without the GUI (SatDump 1.2.x syntax; 2.0 uses `satdump legacy live`).
+- The CLI logs in UTC, like the GUI.
+ 
+### Config file (`config.toml` + `config.py`)
+- All settings in one file: station, satellites (NORAD, frequency, SatDump pipeline), pass thresholds, margins, TLE, SDR, paths, dry run.
+  Moving the station or adding a satellite = editing the config, not the code.
+- `load_config()` reads it with the built-in `tomllib`, makes every path absolute (relative to the config file, not the folder
+  the script is run from) and checks the values before anything runs (latitude, enabled satellites, elevation, margins, SatDump path).
+- Not used by the code yet: `url_template`, `overlap_rule`, `record_baseband`.
+ 
+### Data outside the repo
+- The repo only holds code, config and docs. Everything the station produces lives next to it:
+  `ground-station/recordings`, `ground-station/logs`, `ground-station/data/tle` (TLEs) and `ground-station/data/de421.bsp`.
+- Reason: recordings are far too big for GitHub, and the Pi can `git pull` or re-clone without touching any data.
+ 
+### `track.py` changes
+- `make_observer(lat, lon, elevation_m)` and `load_satellite(catnr, cache_dir=...)` take parameters, with the old settings as defaults,
+  so the older scripts keep working unchanged. `track.py` stays a standalone tool and doesn't read the config itself.
+- New `find_passes()`: sample times -> crossings -> complete passes in one call.
+- TLEs and the ephemeris go to `ground-station/data` by default (`TLE_DIR`, `load_ephemeris()`), from any folder.
+- If CelesTrak can't be reached but an older cached TLE exists, that one is used with a warning, so an internet outage doesn't stop the station.
+ 
+### Pass list (`passes.py`)
+- `upcoming_passes(config)`: passes above `min_elevation_deg` in the next `lookahead_hours` for every enabled satellite,
+  as dicts with UTC datetimes, sorted by AOS.
+- `remove_overlaps()`: one SDR, so if two recording windows (AOS − 2 min to LOS + 1 min) overlap, only the higher pass is kept.
+  Limitation: in a chain (A overlaps B, B overlaps C, A and C don't) A can be dropped although A and C could both be recorded.
+  Can't happen with 2 satellites; weighted interval scheduling if more are added.
+- Result for 20 Dec from Brussels: 5 passes above 30° (M2-4 63.2°, M2-3 75.0°, M2-4 51.7°, M2-3 33.3°, M2-3 44.8°).
+![5 upcoming passes for 21 Dec from Brussels](docs/images/passes_working.png)
+ 
+### Scheduler (`scheduler.py`)
+- `build_command()`: SatDump command per pass. The timeout runs from *now* to the end of the window, so a pass that has already
+  started when the scheduler starts is still recorded for the right remaining time.
+- Loop: get passes -> sleep until each recording window starts (in chunks of max 60 s) -> run SatDump -> refresh passes and TLEs every 24 h.
+  No TLE at all -> logs an error and retries every 10 min instead of crashing.
+- SatDump output goes to `satdump-live.log` in the pass folder, so `analyse_pass.py` finds it. SatDump is killed if it runs 2 min past its own timeout.
+- After each pass, `analyse_pass.py` runs automatically in a separate process (a crash there can't stop the scheduler),
+  with its output in `analysis.txt` and a one-line summary in `logs/scheduler.log`.
+- `dry_run = true`: only logs the commands at the right moments. `python scheduler.py --list` prints the upcoming commands and exits.
+- Tested: dry run on fake passes on the laptop (commands at exactly the window start, right timeout), and with a fake SatDump
+  writing a realistic log: recording, log, analysis and plots all ended up in the pass folder; a pass with no lock was reported, not crashed on.
+ 
+### `analyse_pass.py` changes
+- Station and frequency now come from `config.toml` (same source as the scheduler). Older passes at another site:
+  `python analyse_pass.py "<pass folder>" delft` (uses `track.SITES`).
+- A pass with no lock no longer crashes: it stops with "No synced readings".
+ 
+### Station site and hardware
+- Permanent site: the flat roof outside my bedroom window in Brussels. The house roof and chimney block the low sky towards the
+  WSW, so the mast goes on the garden-side edge, ≥ 2 m from the chimney.
+- Antenna: fixed V-dipole (2 × ~53 cm aluminium/brass rods at 120°) in an IP65 junction box on a ~1–1.5 m mast in a ballasted base
+  (no drilling into the roof). Coax with a drip loop into the window; Pi and SDR indoors.
+- Computer: Raspberry Pi 5 planned. A Pi 3 might be too slow for live decoding; then record the baseband during the pass and decode
+  afterwards (`record_baseband` in the config, not implemented yet).
