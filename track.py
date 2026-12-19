@@ -7,7 +7,7 @@ import os
 import sys
 
 import numpy as np
-from skyfield.api import load, wgs84
+from skyfield.api import load, wgs84, Loader
 
 GREEN = "\033[32m"  # ANSI code: switch text colour to green
 RESET = "\033[0m"   # ANSI code: back to the normal colour
@@ -31,33 +31,35 @@ SECONDS_PER_DAY = 86400.0 # pretty obvious I think
 
 
 # FUNCTIONS
-def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS):
+def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir="."):
     """load_satellite() returns satellite object data built from TLE.
 
     Only downloads an updated TLE when the file is missing OR older than MAX_AGE_DAYS.
+    TLE files are kept in cache_dir (created if missing).
     RuntimeError if no valid TLE can be acquired.
     """
     url = f"https://celestrak.org/NORAD/elements/gp.php?CATNR={catnr}&FORMAT=tle" # object's CelesTrak catnr URL
     filename = f"tle_{catnr}.txt"
+    loader = Loader(cache_dir) # like load, but reads/saves files in cache_dir
 
-    reload_needed = not load.exists(filename) or load.days_old(filename) > max_age_days # check for missing file OR MAX_AGE_DAYS exceeded
+    reload_needed = not loader.exists(filename) or loader.days_old(filename) > max_age_days # check for missing file OR MAX_AGE_DAYS exceeded
 
     try:
-        satellites = load.tle_file(url, filename=filename, reload=reload_needed) # load TLE file
+        satellites = loader.tle_file(url, filename=filename, reload=reload_needed) # load TLE file
     except OSError as e:
         raise RuntimeError(f"could not download TLE for {catnr} ({e})") from e
 
     if not satellites: # check whether satellites is empty
-        if os.path.exists(filename):
-            os.remove(filename)
+        if os.path.exists(loader.path_to(filename)):
+            os.remove(loader.path_to(filename))
         raise RuntimeError(f"no TLE found for catalog number {catnr}, bad cache file removed")
 
     return satellites[0]
 
 
-def make_observer():
-    """Groud station position from SETTINGS."""
-    return wgs84.latlon(LATITUDE, LONGITUDE, elevation_m=ELEVATION_M)
+def make_observer(lat=LATITUDE, lon=LONGITUDE, elevation_m=ELEVATION_M):
+    """Groud station position, from SETTINGS unless other values are given."""
+    return wgs84.latlon(lat, lon, elevation_m=elevation_m)
 
 
 def current_position(difference, t, observer):
@@ -124,6 +126,12 @@ def make_passes(events):
             passes.append((t_a, t_b))
     return passes
 
+def find_passes(difference, ts, t_start, hours, step_minutes=STEP_MINUTES):
+    """Returns (events, passes) for the next hours: all horizon crossings and the complete (rise, set) passes."""
+    times = sample_times(ts, t_start, hours, step_minutes)
+    events = find_crossings(difference, times)
+    return events, make_passes(events)
+
 def max_elevation(difference, ts, rise, set_, step_s=10):
     """Return (time, elevation_deg) of the highest point between rise and set_."""
     n = int((set_ - rise)*SECONDS_PER_DAY/step_s) + 1 # number of samples for step_s spacing during a pass (samples = gaps + 1)
@@ -178,14 +186,12 @@ def main():
     print(f"Distance:   {dist_km:.1f} km")
     print(f"Range rate: {range_rate:.3f} km/s")
 
-    times = sample_times(ts, t, WINDOW_HOURS, STEP_MINUTES)
-    events = find_crossings(difference, times) # gets all horizon crosses
+    events, passes = find_passes(difference, ts, t, WINDOW_HOURS) # gets all horizon crosses and complete passes
 
     print(f"\nHorizon crossings in the next {WINDOW_HOURS} h (UTC):") # prints all RISE/SET events in the next WINDOW_HOURS
     for event, when in events:
         print(f"{event:4s} {when.utc_iso(places=2)}")
 
-    passes = make_passes(events) # gets all passes
     print(f"\nCOMPLETE PASSES: {len(passes)}") # prints number of complete passes
     for rise, set_ in passes: # prints all complete passes timestamps with directions
         t_max, el_max = max_elevation(difference, ts, rise, set_)
