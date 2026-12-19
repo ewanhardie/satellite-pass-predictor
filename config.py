@@ -17,8 +17,8 @@ def load_config(path=Path(__file__).parent / "config.toml"):
 
     # make every path absolute
     for key, value in config["paths"].items():
-        config["paths"][key] = base / value
-    config["tle"]["cache_dir"] = base / config["tle"]["cache_dir"]
+        config["paths"][key] = (base / value).resolve()
+    config["tle"]["cache_dir"] = (base / config["tle"]["cache_dir"]).resolve()
 
     # check the values 
     station = config["station"]

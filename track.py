@@ -29,9 +29,12 @@ MIN_MAX_ELEVATION_DEG = 30  # passes whose highest elevation reach above this ar
 
 SECONDS_PER_DAY = 86400.0 # pretty obvious I think
 
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data") # ground-station/data, outside the repo
+TLE_DIR = os.path.join(DATA_DIR, "tle")                                            # same folder as cache_dir in config.toml
+
 
 # FUNCTIONS
-def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir="."):
+def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir=TLE_DIR):
     """load_satellite() returns satellite object data built from TLE.
 
     Only downloads an updated TLE when the file is missing OR older than MAX_AGE_DAYS.
@@ -55,6 +58,11 @@ def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir="."):
         raise RuntimeError(f"no TLE found for catalog number {catnr}, bad cache file removed")
 
     return satellites[0]
+
+
+def load_ephemeris():
+    """Sun/planet positions (de421.bsp), downloaded once into DATA_DIR."""
+    return Loader(DATA_DIR)("de421.bsp")
 
 
 def make_observer(lat=LATITUDE, lon=LONGITUDE, elevation_m=ELEVATION_M):
@@ -171,7 +179,7 @@ def main():
 
     ts = load.timescale()
     t = ts.now()
-    eph = load("de421.bsp")
+    eph = load_ephemeris()
 
     print("Satellite:", sat)                    # prints satellite catnr
     print("Epoch (UTC):", sat.epoch.utc_iso())  # prints epoch (timestamp at which TLE is fully accurate)

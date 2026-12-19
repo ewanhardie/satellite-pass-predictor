@@ -51,7 +51,7 @@ overlap_rule      = "highest"   # if two passes overlap: record the one with hig
 [tle]
 url_template  = "https://celestrak.org/NORAD/elements/gp.php?CATNR={norad_id}&FORMAT=tle"
 refresh_hours = 24          # download new TLEs once a day
-cache_dir     = "data/tle"  # last good TLEs are kept here
+cache_dir = "../data/tle"  # last good TLEs are kept here
 
 
 # ============================================================
@@ -71,9 +71,9 @@ bias_tee      = false       # true only if you add an LNA powered through the co
 # ============================================================
 
 [paths]
-satdump_exe = "satdump/satdump.exe"   # on the Pi this becomes "satdump"
-recordings  = "recordings"            # one subfolder per pass, named by UTC time
-logs        = "logs"                  # the scheduler's own log of decisions
+satdump_exe = "../satdump/satdump.exe"
+recordings  = "../recordings"
+logs        = "../logs"
 
 
 # ============================================================

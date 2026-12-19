@@ -9,7 +9,7 @@ from skyfield.api import load
 import track
 
 # SETTINGS
-ONLY_DAY = False   # TRUE = good night passes are skipped
+ONLY_DAY = True   # TRUE = good night passes are skipped
 STEP_S = 5        # sampling step along the pass (seconds)
 OUTPUT = "docs/images/skyplot_next_pass.png"
 
@@ -27,7 +27,7 @@ except RuntimeError as e:
 
 ts = load.timescale()
 t = ts.now()
-eph = load("de421.bsp")
+eph = track.load_ephemeris()
 observer = track.make_observer()
 difference = sat - observer
 
