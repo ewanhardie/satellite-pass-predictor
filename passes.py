@@ -4,6 +4,8 @@ using the pass-finding functions from track.py.
 Returns a list of passes (dicts), sorted by AOS, all times in UTC.
 """
 
+from datetime import timedelta
+
 from skyfield.api import load
 
 import track
@@ -50,12 +52,33 @@ def upcoming_passes(config):
     return sorted(passes, key=lambda p: p["aos"]) # time order, both satellites mixed
 
 
+def recording_window(p, config):
+    """Returns(start, end) of the recording for pass p: AOS - start margin to LOS + end margin."""
+    start = p["aos"] - timedelta(seconds=config["passes"]["start_margin_s"])
+    end = p["los"] + timedelta(seconds=config["passes"]["end_margin_s"])
+    return start, end
 
-#  TEST: python passes.py
+
+def remove_overlaps(passes, config):
+    """Drops passes whose recording windows overlap, keeping the one with the higher max elevation.
+    passes must be sorted by AOS (upcoming_passes() already does this).
+    """
+    kept = []
+    for p in passes:
+        if kept:
+            _, end_last = recording_window(kept[-1], config)
+            start_p, _ = recording_window(p, config)
+            if start_p < end_last: # windows overlap
+                if p["max_elevation"] > kept[-1]["max_elevation"]:
+                    kept[-1] = p   # new pass is higher: replace the last kept one
+                continue           # otherwise drop the new pass
+        kept.append(p)
+    return kept
+
 
 if __name__ == "__main__":
     config = load_config()
-    passes = upcoming_passes(config)
+    passes = remove_overlaps(upcoming_passes(config), config)
 
     print(f"{len(passes)} passes above {config['passes']['min_elevation_deg']}° "
           f"in the next {config['passes']['lookahead_hours']} h (UTC):")
