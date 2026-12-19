@@ -1,16 +1,17 @@
 """
 Turns passes into SatDump commands, and runs them at the right time.
 
-python scheduler.py         -> prints the SatDump command for every upcoming pass (runs nothing)
-python scheduler.py --run   -> starts the scheduler loop (dry_run in config.toml decides: print or record)
-python scheduler.py --test  -> scheduler loop on two fake passes starting in a few minutes
+python scheduler.py         -> starts the scheduler (dry_run in config.toml decides: print or record)
+python scheduler.py --list  -> only prints the SatDump command for every upcoming pass, then stops
 """
 
 import logging
+import os
 import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from config import load_config
 from passes import upcoming_passes, remove_overlaps, recording_window
@@ -79,7 +80,7 @@ def sleep_until(t):
 
 def record(p, config):
     """Record one pass: print the command (dry run) or run SatDump, with its output saved
-    to satdump-live.log inside the pass folder."""
+    to satdump-live.log inside the pass folder. Afterwards the pass is analysed automatically."""
     cmd = build_command(p, config, now=now_utc())
 
     if config["scheduler"]["dry_run"]:
@@ -100,6 +101,35 @@ def record(p, config):
         log.error(f"SatDump did not stop by itself for {p['name']}, killed it")
     except OSError as e:
         log.error(f"could not start SatDump for {p['name']} ({e})")
+        return # nothing recorded, so nothing to analyse
+
+    analyse(p, folder)
+
+
+def analyse(p, folder):
+    """Runs analyse_pass.py on the pass folder (as a separate process, so a crash in the analysis
+    can't stop the scheduler). Its full output goes to analysis.txt in the pass folder,
+    a one-line summary to the scheduler log."""
+    script = Path(__file__).parent / "analyse_pass.py"
+    env = dict(os.environ, MPLBACKEND="Agg", PYTHONIOENCODING="utf-8") # Agg: save plots without a screen (the Pi has none)
+
+    try:
+        result = subprocess.run([sys.executable, str(script), str(folder)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", env=env, timeout=600)
+    except subprocess.TimeoutExpired:
+        log.error(f"ANALYSIS {p['name']} took longer than 10 min, stopped it")
+        return
+
+    (folder / "analysis.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
+
+    if result.returncode == 0: # pick the two summary lines out of analyse_pass.py's output
+        lines = result.stdout.splitlines()
+        counts = next((l for l in lines if "kept for link budget" in l), "")
+        fit = next((l for l in lines if l.startswith("Fitted C")), "")
+        log.info(f"ANALYSED {p['name']}: {counts}; {fit}")
+    else: # e.g. no lock, or no SatDump log: the last line of the output says why
+        reason = (result.stderr.strip() or result.stdout.strip() or "no output").splitlines()[-1]
+        log.warning(f"ANALYSIS {p['name']} failed: {reason}")
 
 
 def handle_passes(passes, config, stop_at):
@@ -139,38 +169,19 @@ def run(config):
         sleep_until(stop_at) # nothing left before the refresh moment: wait for it
 
 
-def fake_passes(config):
-    """Two 1-minute passes: AOS in 3 and 8 min. With the margins from config.toml
-    the first window starts right away-ish and the windows don't overlap."""
-    t0 = now_utc().replace(microsecond=0)
-    sat = next(s for s in config["satellites"] if s.get("enabled", True))
-    def fake(aos_min):
-        return {"name": f"FAKE {sat['name']}", "norad_id": sat["norad_id"],
-                "frequency_hz": sat["frequency_hz"], "pipeline": sat["pipeline"],
-                "aos": t0 + timedelta(minutes=aos_min), "los": t0 + timedelta(minutes=aos_min + 1),
-                "t_max": t0 + timedelta(minutes=aos_min, seconds=30), "max_elevation": 45.0}
-    return [fake(3), fake(8)]
-
-
-
 if __name__ == "__main__":
     config = load_config()
 
-    if "--run" in sys.argv or "--test" in sys.argv:
-        setup_logging(config)
-        try:
-            if "--test" in sys.argv:
-                log.info("TEST MODE: two fake passes")
-                handle_passes(fake_passes(config), config, stop_at=now_utc() + timedelta(hours=1))
-                log.info("test finished")
-            else:
-                run(config)
-        except KeyboardInterrupt:
-            log.info("stopped by user (Ctrl+C)")
+    if "--list" in sys.argv: # preview: what would be recorded, and with which command
+        passes = remove_overlaps(upcoming_passes(config), config)
+        for p in passes:
+            start, end = recording_window(p, config)
+            print(f"{p['name']}  record {start:%Y-%m-%d %H:%M:%S} -> {end:%H:%M:%S} UTC  (MAX ELEVATION {p['max_elevation']:.1f}°)")
+            print("  " + subprocess.list2cmdline(build_command(p, config, now=start)) + "\n")
         sys.exit()
 
-    passes = remove_overlaps(upcoming_passes(config), config)
-    for p in passes:
-        start, end = recording_window(p, config)
-        print(f"{p['name']}  record {start:%Y-%m-%d %H:%M:%S} -> {end:%H:%M:%S} UTC  (MAX ELEVATION {p['max_elevation']:.1f}°)")
-        print("  " + subprocess.list2cmdline(build_command(p, config, now=start)) + "\n")
+    setup_logging(config)
+    try:
+        run(config)
+    except KeyboardInterrupt:
+        log.info("stopped by user (Ctrl+C)")
