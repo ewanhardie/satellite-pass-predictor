@@ -38,6 +38,7 @@ def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir=TLE_DIR):
     """load_satellite() returns satellite object data built from TLE.
 
     Only downloads an updated TLE when the file is missing OR older than MAX_AGE_DAYS.
+    If that download fails (e.g. no internet) but an older cached TLE exists, that one is used instead.
     TLE files are kept in cache_dir (created if missing).
     RuntimeError if no valid TLE can be acquired.
     """
@@ -50,7 +51,11 @@ def load_satellite(catnr, max_age_days=MAX_FILE_AGE_DAYS, cache_dir=TLE_DIR):
     try:
         satellites = loader.tle_file(url, filename=filename, reload=reload_needed) # load TLE file
     except OSError as e:
-        raise RuntimeError(f"could not download TLE for {catnr} ({e})") from e
+        if not loader.exists(filename): # no download AND no cached copy: nothing to fall back on
+            raise RuntimeError(f"could not download TLE for {catnr} ({e})") from e
+        print(f"WARNING: could not download TLE for {catnr}, using cached TLE "
+              f"(file {loader.days_old(filename):.1f} days old)", file=sys.stderr)
+        satellites = loader.tle_file(url, filename=filename, reload=False) # the old file is still usable for a few days
 
     if not satellites: # check whether satellites is empty
         if os.path.exists(loader.path_to(filename)):
