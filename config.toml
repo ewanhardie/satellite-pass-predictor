@@ -1,0 +1,84 @@
+# ============================================================
+#  GROUND STATION CONFIGURATION
+# ============================================================
+
+#  Format: TOML. Python 3.11+ reads it with the built-in
+#  `tomllib`, no extra package needed.
+
+
+[station]
+name = "Brussels"
+latitude_deg  = 50.85
+longitude_deg = 4.35
+altitude_m    = 60         # height above sea level (small effect, but be correct)
+
+
+# ============================================================
+#  OBJECTS LISTED FOR RECEPTION
+# ============================================================
+
+[[satellites]]
+name         = "METEOR-M2 3"
+norad_id     = 57166                # catalogue number, used to fetch its TLE
+frequency_hz = 137.9e6              # LRPT downlink
+pipeline     = "meteor_m2-x_lrpt"   # SatDump decoder to use
+enabled      = true                 # set false to disable without deleting the block
+
+[[satellites]]
+name         = "METEOR-M2 4"
+norad_id     = 59051
+frequency_hz = 137.9e6
+pipeline     = "meteor_m2-x_lrpt"
+enabled      = true
+
+
+# ============================================================
+#  PASSES RECORDING THRESHOLD CONFIGURATION
+# ============================================================
+
+[passes]
+min_elevation_deg = 30      # skip passes whose highest point is below this
+lookahead_hours   = 24      # how far ahead to plan
+start_margin_s    = 120     # start recording this long BEFORE AOS (SDR warm-up, sync)
+end_margin_s      = 60      # keep recording this long AFTER LOS
+overlap_rule      = "highest"   # if two passes overlap: record the one with higher max elevation
+
+
+# ============================================================
+#  TLE CONFIGURATION
+# ============================================================
+
+[tle]
+url_template  = "https://celestrak.org/NORAD/elements/gp.php?CATNR={norad_id}&FORMAT=tle"
+refresh_hours = 24          # download new TLEs once a day
+cache_dir     = "data/tle"  # last good TLEs are kept here
+
+
+# ============================================================
+#  SDR CONFIGURATION
+# ============================================================
+
+[sdr]
+source        = "rtlsdr"
+samplerate_hz = 1.024e6
+gain_db       = 38         
+bias_tee      = false       # true only if you add an LNA powered through the coax
+
+
+# ============================================================
+#  LOGS AND SAVING
+#  Paths are relative to the folder this config file is in
+# ============================================================
+
+[paths]
+satdump_exe = "satdump/satdump.exe"   # on the Pi this becomes "satdump"
+recordings  = "recordings"            # one subfolder per pass, named by UTC time
+logs        = "logs"                  # the scheduler's own log of decisions
+
+
+# ============================================================
+# SCHEDULER CONFIGURATION
+# ============================================================
+[scheduler]
+dry_run         = true      # true = only PRINT the SatDump commands, don't run them
+record_baseband = false     # false = satdump live (decode during pass, no raw IQ saved), true = satdump record + offline decode (keeps raw IQ, GBs per pass)
