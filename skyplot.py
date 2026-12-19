@@ -1,5 +1,6 @@
 """Generates a sky plot of the next good satellite pass, as seen from the ground station in track.py."""
 
+import os
 import sys
 
 import matplotlib.pyplot as plt
@@ -11,7 +12,7 @@ import track
 # SETTINGS
 ONLY_DAY = True   # TRUE = good night passes are skipped
 STEP_S = 5        # sampling step along the pass (seconds)
-OUTPUT = "docs/images/skyplot_next_pass.png"
+OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "images", "skyplot_next_pass.png") # next to this script, from any folder
 
 # colours
 GRID, ZONE, TEXT = "#878787", "#378ADD", "#2C2C2C"

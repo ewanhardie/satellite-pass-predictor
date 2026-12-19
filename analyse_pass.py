@@ -12,6 +12,7 @@ import matplotlib.dates as mdates
 import numpy as np
 import cbor2
 import track
+from config import load_config
 
 # one pattern per line type. SatDump log lines awlays start with a timestamp "[HH:MM:SS - DD/MM/YYYY]"
 TIME = r"\[(\d{2}:\d{2}:\d{2} - \d{2}/\d{2}/\d{4})\]" # regex used to describe a regular expression so that it can be found
@@ -20,7 +21,7 @@ SYNC_LINE = re.compile(TIME + r".*Viterbi : (\w+) BER : ([\d.]+)")
 GAIN_LINE = re.compile(TIME + r".*Set RTL-SDR Gain to ([\d.]+)")
 
 c = 299792458 # speed of light in m/s
-FREQ_HZ = 137.9e6 # downlink frequency
+DEFAULT_FREQ_HZ = 137.9e6 # downlink frequency, only used if the pass's satellite is not in config.toml
 SATDUMP_LOG_DIR = os.path.join(os.environ["APPDATA"], "satdump") if "APPDATA" in os.environ else os.path.expanduser("~/.config/satdump") # where SatDump writes its logs (different for Windows/Linux)
 
 
@@ -111,6 +112,8 @@ def filter_readings(readings):
     """Returns only the readings that can be trusted for the link budget (readings that are synced)"""
 
     synced = [r for r in readings if r["synced"]] # new list with only synced readings
+    if not synced: # no lock at all during the pass: nothing to analyse
+        return []
     gains = [r["gain"] for r in synced] # new list with gains with synced readins
     main_gain = Counter(gains).most_common(1)[0][0] # most common gain among synced readings
     readings_at_main_gain = [r for r in synced if r["gain"] == main_gain] # only readings at the most common gain
@@ -137,11 +140,21 @@ def fspl_db(range_km, freq_hz):
     d = range_km * 1000.0 # km to metres
     return 20 * np.log10(4 * np.pi * d / wavelength) # FSPL formula
 
-def fit_and_residuals(readings):
+def frequency_for(sat, config):
+    """Downlink frequency (Hz) of this satellite, looked up by NORAD number in config.toml."""
+
+    norad = sat.model.satnum # NORAD number of the satellite from its TLE
+    for s in config["satellites"]:
+        if s["norad_id"] == norad:
+            return s["frequency_hz"]
+    print(f"WARNING: NORAD {norad} not in config.toml, using {DEFAULT_FREQ_HZ / 1e6} MHz\n")
+    return DEFAULT_FREQ_HZ
+
+def fit_and_residuals(readings, freq_hz):
     """SNR + FSPL = constant. Fit constant C in SNR = C - FSPL, assigning model and residual to each reading"""
 
     for r in readings:
-        r["fspl"] = fspl_db(r["range_km"], FREQ_HZ) # calculate FSPL for every reading
+        r["fspl"] = fspl_db(r["range_km"], freq_hz) # calculate FSPL for every reading
     C = np.mean([r["snr"] + r["fspl"] for r in readings]) # average of snr + fspl over all readings
     for r in readings:
         r["model"] = C - r["fspl"] # SNR expected from path loss alone
@@ -226,16 +239,28 @@ if __name__ == "__main__": # runs only if file was started directly
     synced = [r for r in readings if r["synced"]]
     kept = filter_readings(readings)
     print(f"{len(readings)} readings, {len(synced)} synced, {len(kept)} kept for link budget analysis\n") # summary on one line
-    gains_used = sorted(set(r["gain"] for r in readings)) # every gain value that occurs in the log
+    if not kept: # e.g. rain, a low pass or an obstacle: report it instead of crashing
+        sys.exit("No synced readings: no lock during this pass, nothing to analyse.")
+    gains_used = sorted(set(r["gain"] for r in readings if r["gain"] is not None)) # every gain value that occurs in the log
     if len(gains_used) > 1:
         print(f"WARNING: gain changed during the session {gains_used}; readings at other gains are left out of the analysis\n")
 
+    config = load_config()
     sat = load_satellite_from_pass(pass_folder) # the satellite received in this pass, with that day's TLE
-    observer = track.make_observer()
+    freq_hz = frequency_for(sat, config)
+    if len(sys.argv) > 2: # older pass at another site, e.g. python analyse_pass.py "<folder>" delft
+        site = sys.argv[2]
+        lat, lon, elevation_m = track.SITES[site]
+    else: # default: the station in config.toml, the same one the scheduler predicts passes for
+        station = config["station"]
+        site = station["name"]
+        lat, lon, elevation_m = station["latitude_deg"], station["longitude_deg"], station["altitude_m"]
+    observer = track.make_observer(lat, lon, elevation_m)
+    print(f"Station: {site} ({lat}, {lon})\n")
     add_geometry(readings, sat, observer) # geometry for every reading, not only the kept ones (kept readings are the same dicts, so they get it too)
     no_lock = [r for r in readings if not r["synced"] and r["elevation"] > 0 and r["gain"] == kept[0]["gain"]] # satellite up, same gain as the kept readings, but no lock
     print(f"{len(no_lock)} no lock readings\n")
-    C = fit_and_residuals(kept)
+    C = fit_and_residuals(kept, freq_hz)
     print(f"Fitted C = SNR + FSPL = {C:.1f} dB\n")
 
     print(f"{'TIME (UTC)':>10}  {'SNR (dB)':>8}  {'ELEV (deg)':>10}  {'AZ (deg)':>8}  {'RANGE (km)':>10}  {'MODEL (dB)':>10}  {'RESID (dB)':>10}") # table header

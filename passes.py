@@ -16,11 +16,6 @@ def upcoming_passes(config):
     """List of passes above min_elevation_deg in the next lookahead_hours, sorted by AOS.
     Each pass is a dict: name, norad_id, frequency_hz, pipeline, aos, los, t_max, max_elevation.
     Times are UTC.
-
-    Limitation: only compares with the last kept pass. In a chain where A overlaps B and
-    B overlaps C, but A and C don't overlap, A can be dropped even though A and C could
-    both be recorded. Can't happen with 2 satellites; fix with weighted interval
-    scheduling if more satellites are added.
     """
     station = config["station"]
     observer = track.make_observer(station["latitude_deg"], station["longitude_deg"], station["altitude_m"])

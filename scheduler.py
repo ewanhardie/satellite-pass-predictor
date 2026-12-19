@@ -79,7 +79,7 @@ def sleep_until(t):
 
 def record(p, config):
     """Record one pass: print the command (dry run) or run SatDump, with its output saved
-    to satdump_log.txt inside the pass folder."""
+    to satdump-live.log inside the pass folder."""
     cmd = build_command(p, config, now=now_utc())
 
     if config["scheduler"]["dry_run"]:
@@ -92,7 +92,7 @@ def record(p, config):
 
     log.info(f"RECORDING {p['name']} for {timeout_s} s -> {folder.name}")
     try:
-        with open(folder / "satdump_log.txt", "w") as f:
+        with open(folder / "satdump-live.log", "w") as f: # name matches analyse_pass.find_log() ("satdump-*.log")
             result = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT,
                                     timeout=timeout_s + 120) # safety net: kill SatDump if it hangs 2 min past its own timeout
         log.info(f"DONE     {p['name']} (SatDump exit code {result.returncode})")
