@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-20T13:15:19Z",
-  "last_seen": "2026-12-20T13:15:19Z",
+  "generated": "2026-12-20T13:28:57Z",
+  "last_seen": "2026-12-20T13:28:57Z",
   "last_contact": "2026-12-19T21:06:00Z",
   "health": {
     "outside_temp_c": null,
@@ -11,14 +11,14 @@
   "passes": [
     {
       "satellite": "METEOR-M2 4",
-      "aos": "2026-12-20T14:14:06Z",
+      "aos": "2026-12-20T14:14:05Z",
       "los": "2026-12-20T14:29:17Z",
       "max_elevation": 51.7
     },
     {
       "satellite": "METEOR-M2 3",
       "aos": "2026-12-20T18:58:00Z",
-      "los": "2026-12-20T19:12:26Z",
+      "los": "2026-12-20T19:12:27Z",
       "max_elevation": 33.3
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "satellite": "METEOR-M2 3",
-      "aos": "2026-12-21T08:47:57Z",
+      "aos": "2026-12-21T08:47:58Z",
       "los": "2026-12-21T09:03:07Z",
       "max_elevation": 49.5
     },
