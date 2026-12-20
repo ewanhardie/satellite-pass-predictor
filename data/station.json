@@ -1,32 +1,86 @@
 {
-  "generated": "2026-12-20T13:00:00Z",
-  "last_seen": "2026-12-19T21:11:00Z",
+  "generated": "2026-12-20T13:15:19Z",
+  "last_seen": "2026-12-20T13:15:19Z",
   "last_contact": "2026-12-19T21:06:00Z",
-
   "health": {
     "outside_temp_c": null,
     "cpu_temp_c": null,
     "uptime_s": null,
-    "disk_free_gb": null
+    "disk_free_gb": 127.3
   },
-
   "passes": [
-    { "satellite": "METEOR-M2 4", "aos": "2026-12-20T02:47:04Z", "los": null, "max_elevation": 63.2 },
-    { "satellite": "METEOR-M2 3", "aos": "2026-12-20T09:11:10Z", "los": null, "max_elevation": 75.0 },
-    { "satellite": "METEOR-M2 4", "aos": "2026-12-20T14:14:06Z", "los": null, "max_elevation": 51.7 },
-    { "satellite": "METEOR-M2 3", "aos": "2026-12-20T18:58:00Z", "los": null, "max_elevation": 33.3 },
-    { "satellite": "METEOR-M2 3", "aos": "2026-12-20T20:37:32Z", "los": null, "max_elevation": 44.8 }
+    {
+      "satellite": "METEOR-M2 4",
+      "aos": "2026-12-20T14:14:06Z",
+      "los": "2026-12-20T14:29:17Z",
+      "max_elevation": 51.7
+    },
+    {
+      "satellite": "METEOR-M2 3",
+      "aos": "2026-12-20T18:58:00Z",
+      "los": "2026-12-20T19:12:26Z",
+      "max_elevation": 33.3
+    },
+    {
+      "satellite": "METEOR-M2 3",
+      "aos": "2026-12-20T20:37:31Z",
+      "los": "2026-12-20T20:52:34Z",
+      "max_elevation": 44.8
+    },
+    {
+      "satellite": "METEOR-M2 4",
+      "aos": "2026-12-21T02:25:27Z",
+      "los": "2026-12-21T02:40:34Z",
+      "max_elevation": 42.8
+    },
+    {
+      "satellite": "METEOR-M2 4",
+      "aos": "2026-12-21T04:05:39Z",
+      "los": "2026-12-21T04:20:17Z",
+      "max_elevation": 35.2
+    },
+    {
+      "satellite": "METEOR-M2 3",
+      "aos": "2026-12-21T08:47:57Z",
+      "los": "2026-12-21T09:03:07Z",
+      "max_elevation": 49.5
+    },
+    {
+      "satellite": "METEOR-M2 3",
+      "aos": "2026-12-21T10:28:07Z",
+      "los": "2026-12-21T10:42:27Z",
+      "max_elevation": 30.7
+    }
   ],
-
   "latest": {
     "image": "images/latest.jpg",
     "full": "images/latest-full.jpg",
     "alt": "Night-time strip from the 19 December pass: cloud over land on the left, open sea on the right."
   },
-
   "log": [
-    { "date": "2026-12-19", "satellite": "Meteor-M2 3", "max_elevation": 29.8, "lock_s": 70,  "peak_snr_db": 7.7,  "link": "images/latest-full.jpg" },
-    { "date": "2026-12-15", "satellite": "Meteor-M2 3", "max_elevation": 87,   "lock_s": 450, "peak_snr_db": null, "link": null },
-    { "date": "2026-12-14", "satellite": "Meteor-M2 3", "max_elevation": null, "lock_s": 150, "peak_snr_db": 14,   "link": null }
+    {
+      "date": "2026-12-19",
+      "satellite": "METEOR-M2 3",
+      "max_elevation": 29.8,
+      "lock_s": 70,
+      "peak_snr_db": 7.7,
+      "link": "images/latest-full.jpg"
+    },
+    {
+      "date": "2026-12-15",
+      "satellite": "METEOR-M2 3",
+      "max_elevation": 87,
+      "lock_s": 450,
+      "peak_snr_db": null,
+      "link": null
+    },
+    {
+      "date": "2026-12-14",
+      "satellite": "METEOR-M2 3",
+      "max_elevation": null,
+      "lock_s": 150,
+      "peak_snr_db": 14,
+      "link": null
+    }
   ]
 }
