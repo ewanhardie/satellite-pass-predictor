@@ -18,6 +18,10 @@ from passes import upcoming_passes, remove_overlaps, recording_window
 
 log = logging.getLogger("scheduler")
 
+SITE_HEARTBEAT = timedelta(hours=1)  # update the website at least this often, so it doesn't show OFFLINE between passes
+site_enabled = False                 # set from update_site in config.toml when run() starts
+last_site_update = None              # UTC time of the last website update
+
 
 def output_folder(p, config):
     """Folder for one pass: recordings/<AOS in UTC>_<satellite name>, e.g. 2026-12-20_09-11_METEOR-M2_3"""
@@ -70,8 +74,11 @@ def setup_logging(config):
 
 def sleep_until(t):
     """Sleep until UTC datetime t, in chunks of max 60 s (Ctrl+C reacts fast, and a laptop
-    waking from sleep doesn't oversleep, because the remaining time is re-checked every chunk)."""
+    waking from sleep doesn't oversleep, because the remaining time is re-checked every chunk).
+    Every chunk also checks if the website is due its hourly heartbeat update."""
     while True:
+        if site_enabled and now_utc() - last_site_update > SITE_HEARTBEAT:
+            update_site("heartbeat")
         remaining = (t - now_utc()).total_seconds()
         if remaining <= 0:
             return
@@ -104,6 +111,8 @@ def record(p, config):
         return # nothing recorded, so nothing to analyse
 
     analyse(p, folder)
+    if site_enabled:
+        update_site(f"after {p['name']}")
 
 
 def analyse(p, folder):
@@ -132,6 +141,29 @@ def analyse(p, folder):
         log.warning(f"ANALYSIS {p['name']} failed: {reason}")
 
 
+def update_site(reason):
+    """Runs generate_site.py (as a separate process, like analyse(), so a crash in the site code
+    can't stop the scheduler). It rebuilds the website's data and pushes it to GitHub Pages.
+    reason only goes in the log, e.g. "after METEOR-M2 3" or "heartbeat"."""
+    global last_site_update
+    last_site_update = now_utc() # set before running, so a failing update isn't retried every minute
+    script = Path(__file__).parent / "generate_site.py"
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+    try:
+        result = subprocess.run([sys.executable, str(script)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", env=env, timeout=300)
+    except subprocess.TimeoutExpired:
+        log.error("SITE     generate_site.py took longer than 5 min, stopped it")
+        return
+
+    if result.returncode == 0:
+        log.info(f"SITE     updated ({reason})")
+    else: # e.g. no internet for git push: the last line of the output says why
+        error = (result.stderr.strip() or result.stdout.strip() or "no output").splitlines()[-1]
+        log.warning(f"SITE     update failed ({reason}): {error}")
+
+
 def handle_passes(passes, config, stop_at):
     """Go through the passes in time order: skip finished ones, sleep until each window starts,
     record. Returns early at stop_at so the pass list can be refreshed."""
@@ -152,8 +184,12 @@ def handle_passes(passes, config, stop_at):
 
 def run(config):
     """Main loop: get passes, handle them, refresh every refresh_hours (new TLEs + new pass list)."""
+    global site_enabled
     refresh = timedelta(hours=config["tle"]["refresh_hours"])
-    log.info(f"scheduler started (dry_run = {config['scheduler']['dry_run']})")
+    site_enabled = config["scheduler"]["update_site"]
+    log.info(f"scheduler started (dry_run = {config['scheduler']['dry_run']}, update_site = {site_enabled})")
+    if site_enabled:
+        update_site("scheduler started") # fresh pass list and status on the website straight away
 
     while True:
         stop_at = now_utc() + refresh

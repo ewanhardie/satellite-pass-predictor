@@ -74,6 +74,7 @@ bias_tee      = false       # true only if you add an LNA powered through the co
 satdump_exe = "../satdump/satdump.exe"
 recordings  = "../recordings"
 logs        = "../logs"
+site        = "../site"      
 
 
 # ============================================================
@@ -82,3 +83,4 @@ logs        = "../logs"
 [scheduler]
 dry_run         = true      # true = only PRINT the SatDump commands, don't run them
 record_baseband = false     # false = satdump live (decode during pass, no raw IQ saved), true = satdump record + offline decode (keeps raw IQ, GBs per pass)
+update_site     = false     # true = update the website after every pass and every hour (needs git push access to the repo)
