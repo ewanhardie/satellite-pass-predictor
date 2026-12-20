@@ -74,6 +74,11 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .status { display: flex; align-items: center; gap: 18px; }
 .status-light { display: flex; align-items: center; gap: 8px; color: var(--amber); }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: blink 2.4s ease-in-out infinite; }
+/* status colours: amber STANDBY (default), accent RECORDING with a faster pulse, grey OFFLINE with no glow */
+.status-light[data-state="recording"] { color: var(--cyan); }
+.status-light[data-state="recording"] .status-dot { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation-duration: 0.9s; }
+.status-light[data-state="offline"] { color: var(--dim); }
+.status-light[data-state="offline"] .status-dot { background: var(--dim); box-shadow: none; animation: none; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* ---------- hero ---------- */
@@ -156,7 +161,33 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .pass-table th { padding: 10px 16px 10px 0; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--dim); }
 .pass-table td { padding: 16px 16px 16px 0; border-top: 1px solid var(--line); white-space: nowrap; }
 .pass-table .row-link { padding-right: 0; text-align: right; }
-.pass-table .row-link a { font-size: 12px; letter-spacing: 0.06em; color: var(--cyan); text-decoration: none; }
+/* VIEW PASS link: faint underline at rest; on hover a bright underline sweeps in
+   from the left and two brackets slide out, like the corners on the hero image.
+   The brackets sit inside the link's own padding so nothing sticks out of the table. */
+.pass-table .row-link a {
+  position: relative; display: inline-block; padding: 2px 14px 4px;
+  font-size: 12px; letter-spacing: 0.06em; color: var(--cyan); text-decoration: none;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) left 14px bottom / 0% 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--cyan) 35%, transparent), color-mix(in srgb, var(--cyan) 35%, transparent)) left 14px bottom / calc(100% - 28px) 1px no-repeat;
+  transition: background-size 0.35s ease, color 0.2s ease;
+}
+.pass-table .row-link a::before,
+.pass-table .row-link a::after {
+  position: absolute; top: 2px; opacity: 0; color: var(--cyan);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.pass-table .row-link a::before { content: "["; left: 0; transform: translateX(6px); }
+.pass-table .row-link a::after  { content: "]"; right: 0; transform: translateX(-6px); }
+.pass-table .row-link a:hover,
+.pass-table .row-link a:focus-visible { color: var(--white); background-size: calc(100% - 28px) 2px, calc(100% - 28px) 1px; }
+.pass-table .row-link a:hover::before, .pass-table .row-link a:hover::after,
+.pass-table .row-link a:focus-visible::before, .pass-table .row-link a:focus-visible::after { opacity: 1; transform: translateX(0); }
+.pass-table tbody tr { transition: background-color 0.2s ease; }
+.pass-table tbody tr:hover { background-color: color-mix(in srgb, var(--cyan) 4%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .pass-table .row-link a, .pass-table .row-link a::before, .pass-table .row-link a::after, .pass-table tbody tr { transition: none; }
+}
 .tag { margin-left: 8px; padding: 2px 6px; border: 1px solid var(--amber); color: var(--amber); font-size: 10px; letter-spacing: 0.1em; }
 
 /* ---------- signal chain ---------- */

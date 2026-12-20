@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Downlink: a home-built weather satellite ground station</title>
+  <title>BRUSSELS-VHF: ground station in Brussels</title>
   <meta name="description" content="A home-built ground station in Brussels that receives images of Europe straight from Meteor-M weather satellites on 137.9 MHz.">
   <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
@@ -31,9 +31,9 @@
       </nav>
 
       <div class="status">
-        <!-- GENERATED: station status (STANDBY / RECORDING / OFFLINE) -->
-        <span class="status-light">
-          <span class="status-dot" aria-hidden="true"></span>STANDBY
+        <!-- status (STANDBY / RECORDING / OFFLINE) is set by script.js from data/station.json -->
+        <span class="status-light" id="status-light" data-state="standby">
+          <span class="status-dot" aria-hidden="true"></span><span id="status-text">STANDBY</span>
         </span>
         <span><span id="utc-clock">--:--:--</span> UTC</span>
       </div>
@@ -47,7 +47,7 @@
          ============================================================ -->
     <section class="container hero">
       <div class="hero-image">
-        <img src="images/hero.png" width="1100" height="1383"
+        <img src="images/hero.jpg" width="2000" height="1746"
              alt="False-colour image of western Europe under a large band of cloud, received on 15 December 2026.">
         <p class="hero-tag">METEOR-M2 3 \ MSU-MR \ 15 DEC 2026 \ FIRST IMAGE</p>
         <div class="hero-text">
@@ -75,7 +75,7 @@
           </dl>
         </div>
 
-        <!-- GENERATED: station health, from the Pi's hourly status.json ("--" until the Pi is online) -->
+        <!-- station health: filled by script.js from data/station.json ("--" until the Pi is online) -->
         <div class="panel">
           <p class="label accent">STATION HEALTH</p>
           <dl class="stat-grid">
@@ -83,7 +83,7 @@
             <div><dt>CPU TEMP</dt><dd id="health-cpu">-- °C</dd></div>
             <div><dt>UPTIME</dt><dd id="health-uptime">--</dd></div>
             <div><dt>DISK FREE</dt><dd id="health-disk">--</dd></div>
-            <div class="stat-wide"><dt>LAST SEEN</dt><dd id="health-seen">19 DEC 21:11 UTC</dd></div>
+            <div class="stat-wide"><dt>LAST SEEN</dt><dd id="health-seen">--</dd></div>
           </dl>
         </div>
 
@@ -95,7 +95,7 @@
             <dt>DECODER</dt><dd>SATDUMP</dd>
             <dt>MODE</dt><dd>LRPT 72K</dd>
             <dt>LOCATOR</dt><dd>JO20</dd>
-            <dt>LAST CONTACT</dt><dd>19 DEC 21:06 UTC</dd>
+            <dt>LAST CONTACT</dt><dd id="last-contact">--</dd>
           </dl>
         </div>
 
@@ -114,10 +114,9 @@
         <a class="button-outline" href="#">View all images and data</a>
       </div>
 
-      <!-- GENERATED: latest pass image + table rows -->
-      <a class="latest-strip" href="images/latest-full.jpg">
-        <img src="images/latest.jpg" width="2000" height="343"
-             alt="Night-time strip from the 19 December pass: cloud over land on the left, open sea on the right.">
+      <!-- latest pass image and table rows: filled by script.js from data/station.json -->
+      <a class="latest-strip" id="latest-link" href="images/latest-full.jpg">
+        <img id="latest-img" src="images/latest.jpg" width="2000" height="343" alt="Latest image received by the station.">
       </a>
 
       <div class="table-wrap">
@@ -127,22 +126,8 @@
               <th>DATE</th><th>SATELLITE</th><th>MAX ELEVATION</th><th>LOCK</th><th>PEAK SNR</th><th><span class="visually-hidden">Link</span></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>19 DEC 2026 <span class="tag">LATEST</span></td>
-              <td>Meteor-M2 3</td><td>29.8°</td><td>70 s</td><td>7.7 dB</td>
-              <td class="row-link"><a href="images/latest-full.jpg">VIEW PASS</a></td>
-            </tr>
-            <tr>
-              <td>15 DEC 2026</td>
-              <td>Meteor-M2 3</td><td>87°</td><td>7.5 min</td><td>–</td>
-              <td class="row-link"><a href="#">VIEW PASS</a></td>
-            </tr>
-            <tr>
-              <td>14 DEC 2026</td>
-              <td>Meteor-M2 3</td><td>–</td><td>2.5 min</td><td>14 dB</td>
-              <td class="row-link"><a href="#">VIEW PASS</a></td>
-            </tr>
+          <tbody id="pass-rows">
+            <tr><td colspan="6">Loading pass log…</td></tr>
           </tbody>
         </table>
       </div>
@@ -290,22 +275,10 @@
   </main>
 
   <footer class="container footer">
-    <span>Brussels-VHF GROUND STATION built by Ewan Hardie, aerospace engineering student at TU Delft..</span>
+    <span>Brussels-VHF GROUND STATION built by Ewan Hardie, Aerospace Engineering student at TU Delft.</span>
     <span>Images received by this station from Meteor-M satellites. <a href="https://github.com/ewanhardie/satellite-pass-predictor">Code on GitHub</a></span>
   </footer>
 
-  <!-- GENERATED: upcoming passes (UTC), used by the countdown in script.js -->
-  <script id="station-data" type="application/json">
-  {
-    "passes": [
-      { "satellite": "METEOR-M2 4", "aos": "2026-12-20T02:47:04Z", "max_elevation": 63.2 },
-      { "satellite": "METEOR-M2 3", "aos": "2026-12-20T09:11:10Z", "max_elevation": 75.0 },
-      { "satellite": "METEOR-M2 4", "aos": "2026-12-20T14:14:06Z", "max_elevation": 51.7 },
-      { "satellite": "METEOR-M2 3", "aos": "2026-12-20T18:58:00Z", "max_elevation": 33.3 },
-      { "satellite": "METEOR-M2 3", "aos": "2026-12-20T20:37:32Z", "max_elevation": 44.8 }
-    ]
-  }
-  </script>
   <script src="script.js"></script>
 </body>
 </html>
