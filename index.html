@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Downlink: a home-built weather satellite ground station</title>
   <meta name="description" content="A home-built ground station in Brussels that receives images of Europe straight from Meteor-M weather satellites on 137.9 MHz.">
-  <link rel="icon" href="images/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,12 +18,9 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M20 22 L5 13 M20 22 L35 13 M20 22 L20 36" />
-          <circle cx="20" cy="22" r="3" />
-        </svg>
-        <span class="brand-name">DOWNLINK</span>
-        <span class="brand-id">STATION BRU-01</span>
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">BRUSSELS-VHF</span>
+        <span class="brand-id">GROUND STATION</span>
       </a>
 
       <nav class="nav" aria-label="Sections">
@@ -50,13 +47,14 @@
          ============================================================ -->
     <section class="container hero">
       <div class="hero-image">
-        <img src="images/hero.jpg" width="1100" height="1383"
+        <img src="images/hero.png" width="1100" height="1383"
              alt="False-colour image of western Europe under a large band of cloud, received on 15 December 2026.">
-        <p class="hero-tag">METEOR-M2 3 · MSU-MR · 15 DEC 2026 · FIRST LIGHT</p>
+        <p class="hero-tag">METEOR-M2 3 \ MSU-MR \ 15 DEC 2026 \ FIRST IMAGE</p>
         <div class="hero-text">
-          <h1>Pictures from 830 km above Europe.</h1>
-          <p>A home-built ground station in Brussels. It predicts every Meteor-M weather satellite pass,
-             records the signal on 137.9 MHz and turns it back into images.</p>
+          <h1>A weather satellite ground station, built from scratch.</h1>
+          <p>Two Meteor-M weather satellites pass over Brussels several times a day, 830 km up in sun-synchronous orbit. 
+            This station predicts each pass, records its signal, decodes the images and analyses 
+            how well every pass was received. It runs on its own, 24/7.</p>
         </div>
         <span class="corner corner-tl" aria-hidden="true"></span>
         <span class="corner corner-tr" aria-hidden="true"></span>
@@ -67,34 +65,37 @@
       <div class="hero-side">
 
         <div class="panel">
-          <p class="label">NEXT ACQUISITION</p>
+          <p class="label accent">NEXT ACQUISITION</p>
           <p class="countdown">T−<span id="countdown">--:--:--</span></p>
           <dl class="kv-grid">
             <div><dt>SAT</dt><dd id="next-sat">–</dd></div>
             <div><dt>AOS</dt><dd><span id="next-aos">–</span> UTC</dd></div>
-            <div><dt>MAX EL</dt><dd class="accent" id="next-el">–</dd></div>
+            <div><dt>MAX ELEVATION</dt><dd id="next-el">–</dd></div>
             <div><dt>FREQ</dt><dd>137.900 MHz</dd></div>
           </dl>
         </div>
 
-        <!-- GENERATED: station log numbers -->
+        <!-- GENERATED: station health, from the Pi's hourly status.json ("--" until the Pi is online) -->
         <div class="panel">
-          <p class="label">STATION LOG</p>
+          <p class="label accent">STATION HEALTH</p>
           <dl class="stat-grid">
-            <div><dt>PASSES RECEIVED</dt><dd>3</dd></div>
-            <div><dt>TOTAL LOCK</dt><dd>11 min</dd></div>
-            <div><dt>IMAGES RECEIVED</dt><dd>9</dd></div>
-            <div><dt>DATA PROCESSED</dt><dd>5.8 MB</dd></div>
+            <div><dt>OUTSIDE TEMP</dt><dd id="health-outside">-- °C</dd></div>
+            <div><dt>CPU TEMP</dt><dd id="health-cpu">-- °C</dd></div>
+            <div><dt>UPTIME</dt><dd id="health-uptime">--</dd></div>
+            <div><dt>DISK FREE</dt><dd id="health-disk">--</dd></div>
+            <div class="stat-wide"><dt>LAST SEEN</dt><dd id="health-seen">19 DEC 21:11 UTC</dd></div>
           </dl>
         </div>
 
         <div class="panel panel-grow">
           <p class="label">SYSTEM</p>
           <dl class="system">
+            <dt>ANTENNA</dt><dd>V-DIPOLE</dd>
             <dt>SDR</dt><dd>RTL-SDR BLOG V4</dd>
-            <dt>ANTENNA</dt><dd>V-DIPOLE · 2 × 53 CM · 120°</dd>
-            <dt>GAIN</dt><dd>37.2 dB</dd>
-            <dt>DECODER</dt><dd>SATDUMP · LRPT 72K</dd>
+            <dt>DECODER</dt><dd>SATDUMP</dd>
+            <dt>MODE</dt><dd>LRPT 72K</dd>
+            <dt>LOCATOR</dt><dd>JO20</dd>
+            <dt>LAST CONTACT</dt><dd>19 DEC 21:06 UTC</dd>
           </dl>
         </div>
 
@@ -107,7 +108,7 @@
     <section id="log" class="container section">
       <div class="section-top">
         <div>
-          <p class="label label-amber">PASS LOG · NEWEST FIRST</p>
+          <p class="label label-cyan">PASS LOG</p>
           <h2>Every pass, logged</h2>
         </div>
         <a class="button-outline" href="#">View all images and data</a>
@@ -123,13 +124,13 @@
         <table class="pass-table">
           <thead>
             <tr>
-              <th>DATE</th><th>SATELLITE</th><th>MAX EL</th><th>LOCK</th><th>PEAK SNR</th><th><span class="visually-hidden">Link</span></th>
+              <th>DATE</th><th>SATELLITE</th><th>MAX ELEVATION</th><th>LOCK</th><th>PEAK SNR</th><th><span class="visually-hidden">Link</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>19 DEC 2026 <span class="tag">LATEST</span></td>
-              <td>Meteor-M2 3</td><td class="accent">29.8°</td><td>70 s</td><td>7.7 dB</td>
+              <td>Meteor-M2 3</td><td>29.8°</td><td>70 s</td><td>7.7 dB</td>
               <td class="row-link"><a href="images/latest-full.jpg">VIEW PASS</a></td>
             </tr>
             <tr>
@@ -151,42 +152,59 @@
          SIGNAL CHAIN (how it works)
          ============================================================ -->
     <section id="chain" class="container section">
-      <p class="label label-cyan">SIGNAL CHAIN</p>
-      <h2>From radio wave to picture</h2>
-      <p class="intro">Every pass follows the same path: about fifteen minutes overhead, then decoding and analysis, and a new set of images in the log.</p>
+      <div class="chain-head">
+        <div>
+          <p class="label label-cyan">SIGNAL CHAIN</p>
+          <h2>From orbit to this page</h2>
+        </div>
+        <p class="intro">Meteor-M satellites don't take photos. They scan the Earth one line at a time and radio each line down as they fly over. The station catches that signal and puts the picture back together, in four steps.</p>
+      </div>
 
       <ol class="chain">
         <li class="chain-step">
-          <span class="chain-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 13 L4 8 M12 13 L20 8 M12 13 V21" /><circle cx="12" cy="13" r="1.6" /></svg>
-          </span>
-          <p class="label">ANTENNA</p>
-          <h3>Catches the signal</h3>
-          <p>Two 53 cm metal rods in a V pick up the satellite's 137.9 MHz broadcast as it flies over Brussels.</p>
+          <figure class="chain-visual" aria-hidden="true">
+            <svg viewBox="0 0 200 80" preserveAspectRatio="none"><path class="wave" d="M0 40 Q12.5 10 25 40 T50 40 T75 40 T100 40 T125 40 T150 40 T175 40 T200 40" /></svg>
+          </figure>
+          <p class="step-num">01 <span>Catch</span></p>
+          <h3>The antenna</h3>
+          <p>Two 53 cm metal rods, cut to the length of the satellite's 137.9 MHz radio wave. For about fifteen minutes, while the satellite crosses the sky, they pick up its faint signal.</p>
         </li>
+
         <li class="chain-step">
-          <span class="chain-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="8" rx="1.5" /><path d="M18 11 H21 V13 H18 M6 12 H12" /></svg>
-          </span>
-          <p class="label">RADIO</p>
-          <h3>Turns it into numbers</h3>
-          <p>A USB software-defined radio samples that signal about a million times a second.</p>
+          <figure class="chain-visual" aria-hidden="true">
+            <svg viewBox="0 0 200 80" preserveAspectRatio="none">
+              <path class="wave wave-faint" d="M0 40 Q12.5 10 25 40 T50 40 T75 40 T100 40 T125 40 T150 40 T175 40 T200 40" />
+              <g class="samples">
+                <circle cx="6" cy="29" r="2.6" /><circle cx="19" cy="27" r="2.6" /><circle cx="31" cy="51" r="2.6" /><circle cx="44" cy="53" r="2.6" />
+                <circle cx="56" cy="29" r="2.6" /><circle cx="69" cy="27" r="2.6" /><circle cx="81" cy="51" r="2.6" /><circle cx="94" cy="53" r="2.6" />
+                <circle cx="106" cy="29" r="2.6" /><circle cx="119" cy="27" r="2.6" /><circle cx="131" cy="51" r="2.6" /><circle cx="144" cy="53" r="2.6" />
+                <circle cx="156" cy="29" r="2.6" /><circle cx="169" cy="27" r="2.6" /><circle cx="181" cy="51" r="2.6" /><circle cx="194" cy="53" r="2.6" />
+              </g>
+            </svg>
+          </figure>
+          <p class="step-num">02 <span>Digitise</span></p>
+          <h3>The radio</h3>
+          <p>A USB software-defined radio measures that wave about a million times a second. From here on, the signal is just a long stream of numbers.</p>
         </li>
+
         <li class="chain-step">
-          <span class="chain-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 8 L4 12 L8 16 M16 8 L20 12 L16 16 M13.5 6 L10.5 18" /></svg>
-          </span>
-          <p class="label">SOFTWARE</p>
-          <h3>Turns numbers into pictures</h3>
-          <p>My Python predicts every pass and starts the recording. SatDump decodes the signal into images, and my analysis checks how strong it was.</p>
+          <figure class="chain-visual chain-pixels" aria-hidden="true">
+            <span style="--o:.15"></span><span style="--o:.55"></span><span style="--o:.9"></span><span style="--o:.35"></span><span style="--o:.7"></span><span style="--o:.2"></span><span style="--o:.8"></span><span style="--o:.45"></span>
+            <span style="--o:.6"></span><span style="--o:.25"></span><span style="--o:.4"></span><span style="--o:1"></span><span style="--o:.3"></span><span style="--o:.75"></span><span style="--o:.5"></span><span style="--o:.15"></span>
+            <span style="--o:.85"></span><span style="--o:.4"></span><span style="--o:.2"></span><span style="--o:.6"></span><span style="--o:.95"></span><span style="--o:.35"></span><span style="--o:.25"></span><span style="--o:.7"></span>
+          </figure>
+          <p class="step-num">03 <span>Decode</span></p>
+          <h3>The software</h3>
+          <p>My Python works out when each pass happens and starts the recording. SatDump turns the numbers back into lines of pixels, and my analysis checks how clean the signal was.</p>
         </li>
+
         <li class="chain-step">
-          <span class="chain-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M4 12 H20 M12 4 C9 7 9 17 12 20 M12 4 C15 7 15 17 12 20" /></svg>
-          </span>
-          <p class="label">THIS WEBSITE</p>
-          <h3>Shares the result</h3>
-          <p>Each new pass shows up in the pass log, with its images and data.</p>
+          <figure class="chain-visual chain-image" aria-hidden="true">
+            <img src="images/latest.jpg" alt="">
+          </figure>
+          <p class="step-num">04 <span>Publish</span></p>
+          <h3>This website</h3>
+          <p>A few minutes after the pass ends, the finished image and its data appear in the pass log above.</p>
         </li>
       </ol>
     </section>
@@ -198,17 +216,17 @@
       <div class="plan-head">
         <p class="label label-cyan">MISSION PLAN</p>
         <h2>Roadmap</h2>
-        <p class="intro">What works, what I'm building now, and what comes after.</p>
+        <p class="intro">Completed milestones, current work and future endeavours.</p>
       </div>
 
       <ol class="timeline">
         <li class="milestone complete">
-          <span class="when">DEC 2026</span>
+          <span class="when">EARLY DEC 2026</span>
           <span class="node" aria-hidden="true"></span>
           <div>
             <p class="state">COMPLETE</p>
             <h3>Pass predictor</h3>
-            <p>Rise and set times for any satellite, checked against Skyfield to within half a second.</p>
+            <p>track.py: rise and set times for any satellite, checked against Skyfield to within half a second with validate.py. Good passes highlighted and plotted in skyplot.py. </p>
           </div>
         </li>
         <li class="milestone complete">
@@ -217,7 +235,7 @@
           <div>
             <p class="state">COMPLETE</p>
             <h3>First full image</h3>
-            <p>15 December 2026 at Delftse Hout, antenna half a metre off the ground under a tree.</p>
+            <p>15 December 2026 in Delft.</p>
           </div>
         </li>
         <li class="milestone complete">
@@ -225,8 +243,8 @@
           <span class="node" aria-hidden="true"></span>
           <div>
             <p class="state">COMPLETE</p>
-            <h3>Link budget</h3>
-            <p>Measured signal against free-space path loss, mapped across the sky.</p>
+            <h3>Link budget analysis</h3>
+            <p>Built a tool to compare measured SNR with free-space path loss for every second of a pass, which then maps the difference across the sky in a skyplot.</p>
           </div>
         </li>
         <li class="milestone active">
@@ -234,8 +252,8 @@
           <span class="node" aria-hidden="true"></span>
           <div>
             <p class="state">ACTIVE</p>
-            <h3>Automatic station</h3>
-            <p>The scheduler works. Next: a Raspberry Pi and a permanent rooftop antenna.</p>
+            <h3>Autonomous station</h3>
+            <p>Built python script for autonomous running and log writing.</p>
           </div>
         </li>
         <li class="milestone">
@@ -248,12 +266,22 @@
           </div>
         </li>
         <li class="milestone">
-          <span class="when">LATER</span>
+          <span class="when">JAN 2027</span>
           <span class="node" aria-hidden="true"></span>
           <div>
             <p class="state">QUEUED</p>
-            <h3>Wind from clouds</h3>
-            <p>Compare clouds in two passes a short time apart and measure how far they moved.</p>
+            <h3>Meteorological analysis</h3>
+            <p>Wind speeds from cloud motion between two consecutive passes, and cloud-top heights from infrared brightness temperatures.</p>
+          </div>
+        </li>
+        <li class="milestone">
+          <span class="when">MAR 2027</span>
+          <span class="node" aria-hidden="true"></span>
+          <div>
+            <p class="state">QUEUED</p>
+            <h3>L-band tracking dish</h3>
+            <p>A tracking dish for HRPT at 1.7 GHz: the full, uncompressed instrument data 
+              from Meteor and other weather satellites, instead of the compressed subset sent on VHF.</p>
           </div>
         </li>
       </ol>
@@ -262,7 +290,7 @@
   </main>
 
   <footer class="container footer">
-    <span>Downlink is built by Ewan, aerospace engineering student at TU Delft. Station: Brussels.</span>
+    <span>Brussels-VHF GROUND STATION built by Ewan Hardie, aerospace engineering student at TU Delft..</span>
     <span>Images received by this station from Meteor-M satellites. <a href="https://github.com/ewanhardie/satellite-pass-predictor">Code on GitHub</a></span>
   </footer>
 
