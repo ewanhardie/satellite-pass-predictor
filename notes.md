@@ -250,3 +250,96 @@ No passes could be recorded for now, so everything was built and tested on the l
   (no drilling into the roof). Coax with a drip loop into the window; Pi and SDR indoors.
 - Computer: Raspberry Pi 5 planned. A Pi 3 might be too slow for live decoding; then record the baseband during the pass and decode
   afterwards (`record_baseband` in the config, not implemented yet).
+
+  ## 20 Dec 2026: website data and automatic publishing
+ 
+Goal: the website shows live station data and updates itself after every pass, without hand-editing HTML.
+ 
+### One data file (`site/data/station.json`)
+- Everything that changes lives in one JSON file: upcoming passes (AOS, LOS, max elevation), pass log rows, latest image,
+  station health (CPU temp, uptime, disk free), last seen and last contact.
+- `script.js` fetches it and fills the page; an open page re-reads it every 5 min. `index.html` never needs editing for new data.
+- `fetch()` doesn't work on `file://` pages, so local preview needs `python -m http.server` in the site folder.
+- Status light: OFFLINE if `last_seen` is more than 120 min old, RECORDING between AOS and LOS of a pass, otherwise STANDBY.
+- Hero image: `hero.png` (7.5 MB) replaced by `hero.jpg` (443 KB, 2000 px wide).
+ 
+### Site generator (`generate_site.py`)
+- Builds `station.json`: upcoming passes from `upcoming_passes()` + `remove_overlaps()` (what the scheduler will actually record),
+  then commits and pushes the `gh-pages` worktree. `--no-push` builds only.
+- One pass log row per scheduler pass folder: lock time = first to last synced reading, peak SNR of the synced readings
+  (both via `analyse_pass.parse_log()`), max elevation from the TLE. Rows already in `station.json` are kept, so the
+  hand-recorded 14, 15 and 19 Dec passes stay in the log.
+- Image choice: the 221 colour composite, unless it's nearly black (night pass, mean brightness < 20/255), then thermal.
+  Saved as `images/passes/<pass folder>.jpg` plus a 2000 x 343 strip for the front page.
+- Skips dry-run folders without a log and a pass that is still being recorded (log written in the last 2 min).
+- Tested on fake passes (day, night, no lock, still recording), a second run adding nothing, and push to a test remote.
+ 
+### Scheduler publishes the site
+- `update_site()` runs `generate_site.py` in a separate process (5 min timeout), so a crash in the site code can't stop the scheduler.
+- Runs at scheduler start, after every pass, and as an hourly heartbeat so the site doesn't show OFFLINE between passes.
+- Switched with `update_site` in `config.toml` (off while testing on the laptop, and on the Pi until it has a GitHub deploy key).
+ 
+### Website design
+- Pass pages: three layouts drafted (image column, report, image as a timeline next to the SNR trace).
+- Upcoming passes: going with a table section on the homepage (time, satellite, max elevation bar, day/night, countdown).
+- To do: while recording, the next-acquisition panel should show the current pass instead of the countdown.
+ 
+## 20-21 Dec 2026: station on the Raspberry Pi
+ 
+Goal: the station running on its own at the Brussels house, controllable from abroad.
+ 
+### Setup
+- Raspberry Pi 3 for now (from an old kit), Raspberry Pi OS Lite 64-bit, hostname `groundstation`, SSH.
+- SatDump 1.2.2 straight from apt (Debian packages it for arm64), plus `rtl-sdr`. First `rtl_test` gave `usb_open error -3`
+  (device permissions): fixed by a reboot after installing, then "RTL-SDR Blog V4 Detected".
+- Repo cloned, Python venv, `config.toml` with `satdump_exe = "/usr/bin/satdump"`, `dry_run = false`, `update_site = false`.
+- Live decoding is fine on a Pi 3: SatDump uses ~75% of one of the four cores during a pass.
+ 
+### Running unattended
+- `groundstation.service` (systemd): starts the scheduler at boot after network and clock sync, restarts it if it crashes.
+  `systemd-time-wait-sync` enabled because a Pi 3 has no clock battery and gets its time from the internet.
+  Checked: after a reboot the scheduler came back on its own.
+- Wi-Fi power saving turned off (`nmcli ... wifi.powersave 2`) after repeated SSH drops.
+- Tailscale on the Pi and laptop (key expiry disabled) for SSH from anywhere.
+- `vcgencmd get_throttled` = `0x50000`: under-voltage has happened since boot. The cheap USB charger needs replacing.
+ 
+### First automatic passes: no lock at all
+- Six passes recorded and analysed automatically (20 Dec 20:37 UTC to 21 Dec 20:14 UTC, both satellites, mostly 30-50° max elevation),
+  every one with zero synced readings. SNR stayed at 0 dB (one pass peaked at 1.7 dB).
+- The scheduler, recording, analysis and logging all worked as designed; the problem is the signal.
+ 
+## 21-22 Dec 2026: why nothing locks (noise diagnosis)
+ 
+Method: `rtl_power` measurements on the Pi, mostly the mean level over 137-139 MHz at gain 38 (relative dB, uncalibrated).
+ 
+### Cable, antenna and dongle
+- FM band (88-108 MHz): stations clearly visible with the antenna, everything ~30 dB lower with the coax unplugged.
+- 137 MHz band: antenna connected -19.2 dB, coax unplugged -38.2 dB -> the antenna adds 19 dB of noise.
+- Window open (cable free) -20.9 vs closed -21.3: the window isn't crushing the coax.
+- Dongle on a USB hub away from the Pi: -21.3 vs -19.2 directly on the Pi: the Pi adds ~2 dB, not the main cause.
+- Antenna: arms 53 cm, tips 92 cm apart (120°), tips level. Orientation ruled out.
+ 
+### Overload?
+- Gain 38 / 28 / 18: -21.1 / -32.6 / -40.0 dB. The level follows the gain step (38.6 -> 28.0 dB gives 11.5 dB), so no
+  overload, and lowering the gain wouldn't improve the SNR.
+ 
+### Is the satellite there at all?
+- 21 Dec, Meteor-M2 4 at 76°: SatDump paused, `rtl_power` over 137.5-138.3 MHz in 2 kHz bins for 20 min.
+- Power at 137.84-137.96 MHz vs the band next to it: up to +3.6 dB, all top values within the same 2 minutes around
+  the highest point of the pass. So the signal arrives, but only a few dB above the noise.
+- For comparison: 15 Dec in the Delftse Hout (a park): peak SNR 13.6 dB. 19 Dec on the Brussels balcony: 7.7 dB, 70 s of lock.
+ 
+### Where does the noise come from?
+- Noise logged every 15 min from 15:40 to 23:12: -21.1 to -20.4 dB, flat through sunset. Not the solar panels producing power
+  (midday still to check).
+- Wide scan 100-180 MHz: plateau around -20 dB from 108 to 137 MHz, falling ~15 dB towards 160 MHz.
+  Only two narrow peaks (113.19 and 115.95 MHz, aircraft navigation beacons); no comb of evenly spaced spikes, so no obvious
+  single switching power supply.
+- Conclusion: broadband man-made noise from the surroundings, roughly what a residential area gives at 137 MHz.
+  The V-dipole also hears a lot towards the horizon, where that noise comes from.
+ 
+### Next steps
+- Back home: balcony vs roof noise level, ferrites on the coax, main breaker test (laptop on battery), better Pi power supply.
+- Build a QFH: matches Meteor's circular polarisation (+3 dB over a dipole) and hears less from below and the horizon.
+  Design started: 137.5 MHz, half turn, 6 mm copper tube loops (~2223 and ~2105 mm), 1 m 40 mm PVC mast on the tripod.
+  Loop sizes to be checked against a QFH calculator before cutting.
