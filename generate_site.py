@@ -175,6 +175,9 @@ def build(config):
         if any(now.timestamp() - f.stat().st_mtime < STILL_RECORDING_S for f in logs):
             print(f"skipped {folder.name}: still recording")
             continue
+        if not any(r["synced"] for f in logs for r in parse_log(f)): # no lock, so nothing to show on the site
+            print(f"skipped {folder.name}: no lock")
+            continue
 
         row = pass_row(folder, aos, sat_cfg, config)
         image = pick_image(folder)
@@ -219,6 +222,9 @@ def push(site, added):
         return
     message = f"Station update: {added} new pass{'es' if added != 1 else ''}" if added else "Station update"
     subprocess.run(git + ["commit", "-q", "-m", message], check=True)
+    if subprocess.run(git + ["pull", "-q", "--rebase"]).returncode != 0: # get changes pushed from the laptop first
+        subprocess.run(git + ["rebase", "--abort"])
+        sys.exit("pull failed (the same file was changed on GitHub), not pushed")
     subprocess.run(git + ["push", "-q"], check=True)
     print(f"pushed: {message}")
 
