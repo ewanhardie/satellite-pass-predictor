@@ -11,7 +11,7 @@
 const DATA_URL = "data/station.json";
 const OFFLINE_AFTER_MIN = 120;                  // no heartbeat for this long -> OFFLINE
 const REFRESH_MIN = 5;
-const STATION_LAT = 50.846;                     // same as config.toml, for the DAY / NIGHT column
+const STATION_LAT = 50.846;                     // same as config.toml, for the sun / moon icons
 const STATION_LON = 4.430;
 
 let station = null;
@@ -198,11 +198,26 @@ function skyPlot(p, now, recording) {
   return plot;
 }
 
+// Sun for a day pass, moon for a night pass
+function lightIcon(day) {
+  const icon = svg("svg", { class: `light-icon ${day ? "sun" : "moon"}`, viewBox: "-12 -12 24 24", role: "img", "aria-label": day ? "Day pass" : "Night pass" });
+  const title = svg("title", {});
+  title.textContent = day ? "Day pass" : "Night pass";
+  icon.append(title);
+  if (day) {
+    icon.append(svg("circle", { r: 4.5 }));
+    for (let a = 0; a < 360; a += 45) icon.append(svg("path", { d: "M7.5 0H10", transform: `rotate(${a})` }));   // rays
+  } else {
+    icon.append(svg("path", { d: "M8.5 2.8A8.5 8.5 0 1 1 -2.8 -8.5A6.8 6.8 0 0 0 8.5 2.8Z" }));
+  }
+  return icon;
+}
+
 function fillUpcoming(now, current, next) {
   if (!passes.length) {
     const row = document.createElement("tr");
     row.append(cell(null, "No passes planned yet. The station updates this list every hour."));
-    row.firstChild.colSpan = 7;
+    row.firstChild.colSpan = 6;
     $("upcoming-rows").replaceChildren(row);
     return;
   }
@@ -224,7 +239,7 @@ function fillUpcoming(now, current, next) {
     bar.append(track, degrees(p.max_elevation));
 
     const middle = new Date((p.aosTime.getTime() + p.losTime.getTime()) / 2);
-    const day = sunElevation(middle) > 0;
+    aos.prepend(lightIcon(sunElevation(middle) > 0));
 
     const status = cell("status-cell");
     if (passed) status.append(span("passed-text", "PASSED"));
@@ -236,8 +251,7 @@ function fillUpcoming(now, current, next) {
 
     row.append(aos, cell(null, p.satellite),
                cell(null, p.track ? skyPlot(p, now, p === current) : "–"),
-               cell(null, bar), cell(null, show(p.expected_snr_db, decibels)),
-               cell(null, span(day ? "light light-day" : "light", day ? "DAY" : "NIGHT")), status);
+               cell(null, bar), cell(null, show(p.expected_snr_db, decibels)), status);
     return row;
   });
 

@@ -114,7 +114,7 @@
           <p class="label label-cyan">NEXT 24 HOURS</p>
           <h2>Scheduled passes</h2>
         </div>
-        <p class="intro upcoming-intro">Every pass the station will record, in UTC. Day passes give a colour image, night passes infrared only. Expected SNR is the peak signal my link budget predicts, calibrated on earlier passes. Passes lower than 30° are skipped.</p>
+        <p class="intro upcoming-intro">Every pass the station will record, in UTC. Day passes give a colour image, night passes infrared only. Passes lower than 30° are skipped.</p>
       </div>
 
       <!-- rows: filled by script.js from data/station.json -->
@@ -122,11 +122,20 @@
         <table class="pass-table upcoming-table">
           <thead>
             <tr>
-              <th>AOS (UTC)</th><th>SATELLITE</th><th>SKY TRACK</th><th>MAX ELEVATION</th><th>EXPECTED SNR</th><th>LIGHT</th><th><span class="visually-hidden">Status</span></th>
+              <th>AOS (UTC)</th><th>SATELLITE</th><th>SKY TRACK</th><th>MAX ELEVATION</th>
+              <th>EXPECTED SNR
+                <span class="info">
+                  <button class="info-button" type="button" aria-label="What is expected SNR?" aria-describedby="snr-info">i</button>
+                  <span class="info-box" id="snr-info" role="tooltip">How far the satellite's signal should rise above the noise at its strongest point, predicted by my link budget.
+                    <span class="info-formula">SNR = 144.4 dB − path loss</span>
+                    Path loss is how much the signal fades over the distance to the satellite. The 144.4 dB was fitted to passes I recorded earlier. Local radio noise or obstacles can make the real value lower.</span>
+                </span>
+              </th>
+              <th><span class="visually-hidden">Status</span></th>
             </tr>
           </thead>
           <tbody id="upcoming-rows">
-            <tr><td colspan="7">Loading passes…</td></tr>
+            <tr><td colspan="6">Loading passes…</td></tr>
           </tbody>
         </table>
       </div>
