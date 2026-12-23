@@ -175,8 +175,8 @@ function fillUpcoming(now, current, next) {
     if (passed) status.append(span("passed-text", "PASSED"));
     else if (p === current) status.append(span("tag tag-recording", "RECORDING"));
     else {
-      status.append(span("in", timeUntil(p.aosTime - now)));
       if (p === next) status.append(span("tag", "NEXT"));
+      status.append(span("in", timeUntil(p.aosTime - now)));
     }
 
     row.append(aos, cell(null, p.satellite), cell(null, bar),

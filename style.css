@@ -208,6 +208,8 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .light-day { color: var(--amber); }
 .upcoming-table .status-cell { padding-right: 0; text-align: right; }
 .in { font-size: 12px; color: #8FA3BA; }
+.upcoming-table .status-cell .tag { margin-left: 0; }
+.upcoming-table .tag + .in { margin-left: 12px; }
 .tag-recording { border-color: var(--cyan); color: var(--cyan); }
 .upcoming-table .passed td, .upcoming-table .passed .aos, .upcoming-table .passed .light { color: var(--dim); }
 .upcoming-table .passed .el-fill { background: #2A3A4D; }
