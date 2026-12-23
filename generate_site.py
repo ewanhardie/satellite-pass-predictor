@@ -6,7 +6,8 @@ python generate_site.py            -> build and push
 python generate_site.py --no-push  -> build only (preview with: python -m http.server, in the site folder)
 
 What goes into station.json:
-- passes:  the upcoming passes the scheduler will record (from passes.py), for the countdown and the status light
+- passes:  the upcoming passes the scheduler will record (from passes.py), for the countdown and the status light,
+           with the path across the sky and the peak SNR the link budget expects
 - log:     one row per recorded pass (lock time and peak SNR from its SatDump log), newest first.
            Rows already in station.json are kept, so passes recorded by hand before the scheduler stay in the log.
 - latest:  the newest decoded image, as a wide strip for the pass log
@@ -24,13 +25,15 @@ from PIL import Image, ImageStat
 from skyfield.api import load
 
 import track
-from analyse_pass import parse_log
+from analyse_pass import parse_log, fspl_db
 from config import load_config
 from passes import upcoming_passes, remove_overlaps
 
 FOLDER_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})_(.+)$") # scheduler's pass folders: 2026-12-20_09-11_METEOR-M2_3
 STRIP_SIZE = (2000, 343)       # size of images/latest.jpg, the wide strip above the pass log
 MIN_BRIGHTNESS = 20            # 0-255: darker images are skipped (a colour composite of a night pass is almost black)
+LINK_C_DB = 144.4              # C in SNR = C - FSPL, fitted by analyse_pass.py (15 Dec Delft: 144.4, 19 Dec Brussels: 144.5)
+TRACK_POINTS = 25              # points along each pass for the sky track on the website
 STILL_RECORDING_S = 120        # a SatDump log written to in the last 2 min means the pass is still being recorded
 
 
@@ -60,8 +63,27 @@ def pass_folders(config):
     return found
 
 
-def max_elevation_of(sat_cfg, aos, config):
-    """Highest elevation (deg) of the pass that rises around aos, from the cached TLE."""
+def expected_snr(difference, t_max, freq_hz):
+    """Peak SNR (dB) the link budget expects: C - FSPL at the highest point, where the satellite is closest."""
+    _, _, distance = difference.at(t_max).altaz()
+    return round(float(LINK_C_DB - fspl_db(distance.km, freq_hz)), 1)
+
+
+def sky_track(p, config):
+    """(track, expected peak SNR) for an upcoming pass. track is a list of [azimuth, elevation] in deg, from AOS to LOS."""
+    station = config["station"]
+    observer = track.make_observer(station["latitude_deg"], station["longitude_deg"], station["altitude_m"])
+    difference = track.load_satellite(p["norad_id"], cache_dir=config["tle"]["cache_dir"]) - observer
+    ts = load.timescale()
+
+    times = ts.linspace(ts.from_datetime(p["aos"]), ts.from_datetime(p["los"]), TRACK_POINTS)
+    alt, az, _ = difference.at(times).altaz()
+    points = [[round(float(a), 1), round(max(0.0, float(e)), 1)] for a, e in zip(az.degrees, alt.degrees)]
+    return points, expected_snr(difference, ts.from_datetime(p["t_max"]), p["frequency_hz"])
+
+
+def predict_pass(sat_cfg, aos, config):
+    """(highest elevation in deg, expected peak SNR in dB) of the pass that rises around aos, from the cached TLE."""
     station = config["station"]
     observer = track.make_observer(station["latitude_deg"], station["longitude_deg"], station["altitude_m"])
     sat = track.load_satellite(sat_cfg["norad_id"], cache_dir=config["tle"]["cache_dir"])
@@ -70,10 +92,10 @@ def max_elevation_of(sat_cfg, aos, config):
 
     _, sat_passes = track.find_passes(difference, ts, ts.from_datetime(aos - timedelta(minutes=10)), 0.75)
     if not sat_passes:
-        return None
+        return None, None
     rise, set_ = min(sat_passes, key=lambda p: abs(p[0].utc_datetime() - aos)) # the pass that rose closest to aos
-    _, el_max = track.max_elevation(difference, ts, rise, set_)
-    return round(float(el_max), 1)
+    t_max, el_max = track.max_elevation(difference, ts, rise, set_)
+    return round(float(el_max), 1), expected_snr(difference, t_max, sat_cfg["frequency_hz"])
 
 
 def pick_image(folder):
@@ -101,14 +123,16 @@ def pass_row(folder, aos, sat_cfg, config):
     for log_file in folder.glob("satdump-*.log"):
         readings += parse_log(log_file)
     synced = [r for r in readings if r["synced"]]
+    el_max, expected = predict_pass(sat_cfg, aos, config)
 
     return {
         "date": f"{aos:%Y-%m-%d}",
         "aos": iso(aos),
         "satellite": sat_cfg["name"],
-        "max_elevation": max_elevation_of(sat_cfg, aos, config),
+        "max_elevation": el_max,
         "lock_s": int((synced[-1]["time"] - synced[0]["time"]).total_seconds()) if synced else 0,
         "peak_snr_db": max(r["snr"] for r in synced) if synced else None,
+        "expected_snr_db": expected,
         "link": None,  # filled in below if the pass has an image
         "last_lock": iso(synced[-1]["time"]) if synced else None,
     }
@@ -195,13 +219,16 @@ def build(config):
     log_rows.sort(key=lambda row: row.get("aos", row["date"]), reverse=True) # newest first
 
     passes = remove_overlaps(upcoming_passes(config), config) # what the scheduler will record
+    for p in passes:
+        p["track"], p["expected_snr_db"] = sky_track(p, config)
     station = {
         "generated": iso(now),
         "last_seen": iso(now),           # this script runs on the station, so running it means the station is alive
         "last_contact": last_contact,
         "health": read_health(config),
         "passes": [{"satellite": p["name"], "aos": iso(p["aos"]), "los": iso(p["los"]),
-                    "max_elevation": round(p["max_elevation"], 1)} for p in passes],
+                    "max_elevation": round(p["max_elevation"], 1), "expected_snr_db": p["expected_snr_db"],
+                    "track": p["track"]} for p in passes],
         "latest": latest,
         "log": log_rows,
     }
