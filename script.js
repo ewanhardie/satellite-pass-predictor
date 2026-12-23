@@ -1,6 +1,8 @@
 // Fills the page from data/station.json and keeps it live:
 //   - UTC clock in the navbar and countdown to the next pass (every second)
 //   - status light: RECORDING during a pass, OFFLINE if the station has gone quiet, else STANDBY
+//   - NEXT ACQUISITION panel: countdown to the next pass, or the pass being recorded right now
+//   - upcoming passes table (rows marked PASSED / RECORDING / NEXT as time goes on)
 //   - station health, last contact, latest image and pass log
 // The site generator rewrites station.json after every pass; an open page re-reads it every 5 minutes.
 // Viewing locally: fetch() doesn't work on file:// pages, so run `python -m http.server` in this folder
@@ -9,14 +11,18 @@
 const DATA_URL = "data/station.json";
 const OFFLINE_AFTER_MIN = 120;                  // no heartbeat for this long -> OFFLINE
 const REFRESH_MIN = 5;
+const STATION_LAT = 50.846;                     // same as config.toml, for the DAY / NIGHT column
+const STATION_LON = 4.430;
 
 let station = null;
 let passes = [];
+let upcomingKey = "";                           // upcoming table is redrawn when this changes
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
+const hm = (d) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 const hms = (d) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 const dayMonth = (d) => `${pad(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;
 const fullDate = (d) => `${dayMonth(d)} ${d.getUTCFullYear()}`;                               // 19 DEC 2026
@@ -44,6 +50,7 @@ async function load() {
 
   fillHealth();
   fillLog();
+  upcomingKey = "";                             // new data: redraw the upcoming table
   tick();
 }
 
@@ -101,6 +108,85 @@ function fillLog() {
   $("pass-rows").replaceChildren(...rows);
 }
 
+// Sun elevation in degrees at the station (low-precision solar position, good to ~1°)
+function sunElevation(date) {
+  const rad = Math.PI / 180;
+  const d = (date - Date.UTC(2000, 0, 1, 12)) / 86400000;                    // days since J2000
+  const g = (357.529 + 0.98560028 * d) * rad;                                // mean anomaly
+  const lambda = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad;
+  const eps = (23.439 - 0.00000036 * d) * rad;                               // tilt of the Earth's axis
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda));
+  const hourAngle = (280.46061837 + 360.98564736629 * d + STATION_LON) * rad - ra;
+  const lat = STATION_LAT * rad;
+  return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(hourAngle)) / rad;
+}
+
+// "in 47 min", "in 5 h 56 min"
+function timeUntil(ms) {
+  const total = Math.max(1, Math.ceil(ms / 60000));
+  const h = Math.floor(total / 60);
+  return h ? `in ${h} h ${total % 60} min` : `in ${total} min`;
+}
+
+function cell(className, ...content) {
+  const td = document.createElement("td");
+  if (className) td.className = className;
+  td.append(...content);
+  return td;
+}
+
+function span(className, text) {
+  const s = document.createElement("span");
+  s.className = className;
+  s.textContent = text;
+  return s;
+}
+
+function fillUpcoming(now, current, next) {
+  if (!passes.length) {
+    const row = document.createElement("tr");
+    row.append(cell(null, "No passes planned yet. The station updates this list every hour."));
+    row.firstChild.colSpan = 5;
+    $("upcoming-rows").replaceChildren(row);
+    return;
+  }
+
+  const rows = passes.map((p) => {
+    const row = document.createElement("tr");
+    const passed = p.losTime < now;
+    if (passed) row.className = "passed";
+
+    const aos = cell(null, span("aos", hm(p.aosTime)));
+    if (p.aosTime.getUTCDate() !== now.getUTCDate()) aos.append(span("aos-day", dayMonth(p.aosTime)));
+
+    const fill = span("el-fill", "");
+    fill.style.width = `${Math.min(100, (p.max_elevation / 90) * 100)}%`;
+    const track = span("el-track", "");
+    track.append(fill);
+    const bar = document.createElement("div");
+    bar.className = "el-bar";
+    bar.append(track, degrees(p.max_elevation));
+
+    const middle = new Date((p.aosTime.getTime() + p.losTime.getTime()) / 2);
+    const day = sunElevation(middle) > 0;
+
+    const status = cell("status-cell");
+    if (passed) status.append(span("passed-text", "PASSED"));
+    else if (p === current) status.append(span("tag tag-recording", "RECORDING"));
+    else {
+      status.append(span("in", timeUntil(p.aosTime - now)));
+      if (p === next) status.append(span("tag", "NEXT"));
+    }
+
+    row.append(aos, cell(null, p.satellite), cell(null, bar),
+               cell(null, span(day ? "light light-day" : "light", day ? "DAY" : "NIGHT")), status);
+    return row;
+  });
+
+  $("upcoming-rows").replaceChildren(...rows);
+}
+
 // OFFLINE if the station hasn't checked in recently, RECORDING if a pass is overhead, else STANDBY
 function stationStatus(now) {
   if (!station.last_seen || (now - new Date(station.last_seen)) / 60000 > OFFLINE_AFTER_MIN) return "OFFLINE";
@@ -118,7 +204,24 @@ function tick() {
   $("status-light").dataset.state = status.toLowerCase();
 
   const next = passes.find((p) => p.aosTime > now);
-  if (!next) {                                  // pass list ran out: site not updated recently
+  const current = status === "RECORDING" ? passes.find((p) => p.losTime && p.aosTime <= now && now <= p.losTime) : null;
+
+  // upcoming table: redraw once a minute, and as soon as a pass starts or ends
+  const key = `${Math.floor(now / 60000)} ${current ? current.aos : ""} ${next ? next.aos : ""}`;
+  if (key !== upcomingKey) {
+    upcomingKey = key;
+    fillUpcoming(now, current, next);
+  }
+
+  // NEXT ACQUISITION panel: while recording, show the current pass (time since AOS, progress, LOS)
+  const shown = current || next;
+  $("next-panel").classList.toggle("recording", Boolean(current));
+  $("next-label").textContent = current ? "NOW RECORDING" : "NEXT ACQUISITION";
+  $("countdown-sign").textContent = current ? "T+" : "T−";
+  $("next-time-label").textContent = current ? "LOS" : "AOS";
+  $("pass-progress").hidden = !current;
+
+  if (!shown) {                                 // pass list ran out: site not updated recently
     $("countdown").textContent = "--:--:--";
     $("next-sat").textContent = "Awaiting new pass list";
     $("next-aos").textContent = "–";
@@ -126,11 +229,15 @@ function tick() {
     return;
   }
 
-  const s = Math.floor((next.aosTime - now) / 1000);
+  const s = Math.floor(Math.abs(shown.aosTime - now) / 1000);   // time to AOS, or since AOS while recording
   $("countdown").textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-  $("next-sat").textContent = next.satellite;
-  $("next-aos").textContent = hms(next.aosTime);
-  $("next-el").textContent = `${next.max_elevation.toFixed(1)}°`;
+  $("next-sat").textContent = shown.satellite;
+  $("next-aos").textContent = hms(current ? current.losTime : shown.aosTime);
+  $("next-el").textContent = `${shown.max_elevation.toFixed(1)}°`;
+  if (current) {
+    const progress = (now - current.aosTime) / (current.losTime - current.aosTime);
+    $("pass-progress-bar").style.width = `${(progress * 100).toFixed(1)}%`;
+  }
 }
 
 load();

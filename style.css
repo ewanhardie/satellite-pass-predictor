@@ -137,6 +137,12 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .stat-grid .stat-wide { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--line); }   /* full-width row, e.g. LAST SEEN */
 .stat-grid .stat-wide dd { font-size: 20px; }
 
+/* NEXT ACQUISITION panel while a pass is being recorded */
+.panel.recording { border-color: color-mix(in srgb, var(--cyan) 55%, var(--line)); }
+.panel.recording .countdown { color: var(--cyan); }
+.pass-progress { margin-top: 12px; height: 4px; background: var(--line); }
+.pass-progress span { display: block; width: 0; height: 100%; background: var(--cyan); }
+
 .system { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin-top: 12px; font-family: var(--mono); font-size: 13px; }
 .system dt { color: var(--dim); }
 
@@ -189,6 +195,23 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   .pass-table .row-link a, .pass-table .row-link a::before, .pass-table .row-link a::after, .pass-table tbody tr { transition: none; }
 }
 .tag { margin-left: 8px; padding: 2px 6px; border: 1px solid var(--amber); color: var(--amber); font-size: 10px; letter-spacing: 0.1em; }
+
+/* ---------- upcoming passes ---------- */
+.upcoming-intro { margin-top: 0; max-width: 440px; font-size: 15px; }
+.upcoming-table td { padding-top: 18px; padding-bottom: 18px; }
+.upcoming-table .aos { font-size: 18px; color: var(--white); }
+.upcoming-table .aos-day { margin-left: 10px; font-size: 11px; letter-spacing: 0.08em; color: var(--dim); }
+.el-bar { display: flex; align-items: center; gap: 12px; }
+.el-track { display: block; width: 200px; height: 6px; background: #101A27; }
+.el-fill { display: block; height: 100%; background: var(--cyan); }
+.light { font-size: 12px; letter-spacing: 0.08em; color: #8FA3BA; }
+.light-day { color: var(--amber); }
+.upcoming-table .status-cell { padding-right: 0; text-align: right; }
+.in { font-size: 12px; color: #8FA3BA; }
+.tag-recording { border-color: var(--cyan); color: var(--cyan); }
+.upcoming-table .passed td, .upcoming-table .passed .aos, .upcoming-table .passed .light { color: var(--dim); }
+.upcoming-table .passed .el-fill { background: #2A3A4D; }
+.passed-text { font-size: 11px; letter-spacing: 0.08em; }
 
 /* ---------- signal chain ---------- */
 .chain-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 64px; }
