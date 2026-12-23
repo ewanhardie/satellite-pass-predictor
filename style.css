@@ -198,12 +198,27 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
 /* ---------- upcoming passes ---------- */
 .upcoming-intro { margin-top: 0; max-width: 440px; font-size: 15px; }
-.upcoming-table td { padding-top: 18px; padding-bottom: 18px; }
+.upcoming-table { min-width: 980px; }
+.upcoming-table td { padding-top: 10px; padding-bottom: 10px; }
 .upcoming-table .aos { font-size: 18px; color: var(--white); }
 .upcoming-table .aos-day { margin-left: 10px; font-size: 11px; letter-spacing: 0.08em; color: var(--dim); }
 .el-bar { display: flex; align-items: center; gap: 12px; }
-.el-track { display: block; width: 200px; height: 6px; background: #101A27; }
+.el-track { display: block; flex-shrink: 0; width: 130px; height: 6px; background: #101A27; }
 .el-fill { display: block; height: 100%; background: var(--cyan); }
+/* mini sky plot: north up, centre = straight overhead, outer ring = horizon */
+.sky { display: block; width: 84px; height: 84px; }
+.sky-ring { fill: none; stroke: #24364B; stroke-width: 1; }
+.sky-horizon { fill: var(--panel); stroke: #35495F; }
+.sky-cross { stroke: var(--line); stroke-width: 1; }
+.sky-label { fill: var(--dim); font-family: var(--mono); font-size: 8px; text-anchor: middle; dominant-baseline: central; }
+.sky-path { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sky-aos { fill: var(--bg); stroke: var(--cyan); stroke-width: 1.5; }
+.sky-arrow { fill: var(--cyan); }
+.sky-now { fill: var(--white); stroke: var(--bg); stroke-width: 1.5; }
+.passed .sky-path, .passed .sky-aos { stroke: #3A4D63; }
+.passed .sky-arrow { fill: #3A4D63; }
+.expected { margin-left: 10px; font-size: 11px; color: var(--dim); }   /* "expected 9.1 dB" in the pass log */
+
 .light { font-size: 12px; letter-spacing: 0.08em; color: #8FA3BA; }
 .light-day { color: var(--amber); }
 .upcoming-table .status-cell { padding-right: 0; text-align: right; }

@@ -2,7 +2,7 @@
 //   - UTC clock in the navbar and countdown to the next pass (every second)
 //   - status light: RECORDING during a pass, OFFLINE if the station has gone quiet, else STANDBY
 //   - NEXT ACQUISITION panel: countdown to the next pass, or the pass being recorded right now
-//   - upcoming passes table (rows marked PASSED / RECORDING / NEXT as time goes on)
+//   - upcoming passes table with a sky track per pass (rows marked PASSED / RECORDING / NEXT as time goes on)
 //   - station health, last contact, latest image and pass log
 // The site generator rewrites station.json after every pass; an open page re-reads it every 5 minutes.
 // Viewing locally: fetch() doesn't work on file:// pages, so run `python -m http.server` in this folder
@@ -30,6 +30,7 @@ const stamp = (d) => `${dayMonth(d)} ${pad(d.getUTCHours())}:${pad(d.getUTCMinut
 
 // null -> dash, otherwise format the value
 const show = (value, format) => (value === null || value === undefined ? "–" : format(value));
+const decibels = (x) => `${x.toFixed(1)} dB`;
 const degrees = (x) => `${+x.toFixed(1)}°`;                                                   // 87 -> 87°, 29.8 -> 29.8°
 const lockTime = (s) => (s < 120 ? `${s} s` : `${+(s / 60).toFixed(1)} min`);                 // 70 -> 70 s, 450 -> 7.5 min
 const uptime = (s) => (s < 86400 ? `${Math.floor(s / 3600)} h` : `${Math.floor(s / 86400)} d ${Math.floor((s % 86400) / 3600)} h`);
@@ -93,6 +94,9 @@ function fillLog() {
       cell.textContent = text;
       row.append(cell);
     }
+    if (pass.expected_snr_db != null) {         // measured next to what the link budget predicted
+      row.lastChild.append(span("expected", `expected ${decibels(pass.expected_snr_db)}`));
+    }
 
     const linkCell = document.createElement("td");
     linkCell.className = "row-link";
@@ -143,11 +147,62 @@ function span(className, text) {
   return s;
 }
 
+function svg(tag, attributes) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
+  return el;
+}
+
+const compass = (az) => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.floor((az + 22.5) / 45) % 8];
+
+// Mini sky plot of a pass, same projection as skyplot.py: azimuth clockwise from north, radius = 90 - elevation.
+// Open circle = AOS, arrow = LOS, white dot = where the satellite is now (only while recording)
+function skyPlot(p, now, recording) {
+  const R = 32;                                 // horizon radius, in an 84 x 84 drawing centred on 0,0
+  const xy = ([az, el]) => {
+    const r = (R * (90 - el)) / 90;
+    const a = (az * Math.PI) / 180;
+    return [r * Math.sin(a), -r * Math.cos(a)];
+  };
+  const points = p.track.map(xy);
+  const text = `Rises in the ${compass(p.track[0][0])}, sets in the ${compass(p.track.at(-1)[0])}`;
+
+  const plot = svg("svg", { class: "sky", viewBox: "-42 -42 84 84", role: "img", "aria-label": text });
+  const title = svg("title", {});
+  title.textContent = text;
+  plot.append(title,
+    svg("circle", { class: "sky-ring sky-horizon", r: R }),
+    svg("path", { class: "sky-cross", d: `M0 ${-R}V${R}M${-R} 0H${R}` }),
+    svg("circle", { class: "sky-ring", r: (R * 2) / 3 }),      // 30° elevation
+    svg("circle", { class: "sky-ring", r: R / 3 }));           // 60°
+  for (const [letter, x, y] of [["N", 0, -38.5], ["E", 38.5, 0], ["S", 0, 38.5], ["W", -38.5, 0]]) {
+    const label = svg("text", { class: "sky-label", x, y });
+    label.textContent = letter;
+    plot.append(label);
+  }
+
+  const [x1, y1] = points.at(-2);
+  const [x2, y2] = points.at(-1);
+  const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  plot.append(
+    svg("path", { class: "sky-path", d: "M" + points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") }),
+    svg("circle", { class: "sky-aos", cx: points[0][0], cy: points[0][1], r: 2.5 }),
+    svg("path", { class: "sky-arrow", d: "M2 0L-6 -4V4Z", transform: `translate(${x2} ${y2}) rotate(${angle})` }));
+
+  if (recording) {                              // track points are evenly spaced in time, so interpolate between them
+    const f = ((now - p.aosTime) / (p.losTime - p.aosTime)) * (points.length - 1);
+    const i = Math.min(points.length - 2, Math.floor(f));
+    const [cx, cy] = [0, 1].map((k) => points[i][k] + (points[i + 1][k] - points[i][k]) * (f - i));
+    plot.append(svg("circle", { class: "sky-now", cx, cy, r: 4 }));
+  }
+  return plot;
+}
+
 function fillUpcoming(now, current, next) {
   if (!passes.length) {
     const row = document.createElement("tr");
     row.append(cell(null, "No passes planned yet. The station updates this list every hour."));
-    row.firstChild.colSpan = 5;
+    row.firstChild.colSpan = 7;
     $("upcoming-rows").replaceChildren(row);
     return;
   }
@@ -179,7 +234,9 @@ function fillUpcoming(now, current, next) {
       status.append(span("in", timeUntil(p.aosTime - now)));
     }
 
-    row.append(aos, cell(null, p.satellite), cell(null, bar),
+    row.append(aos, cell(null, p.satellite),
+               cell(null, p.track ? skyPlot(p, now, p === current) : "–"),
+               cell(null, bar), cell(null, show(p.expected_snr_db, decibels)),
                cell(null, span(day ? "light light-day" : "light", day ? "DAY" : "NIGHT")), status);
     return row;
   });
