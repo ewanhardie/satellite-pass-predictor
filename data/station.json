@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-23T15:25:49Z",
-  "last_seen": "2026-12-23T15:25:49Z",
+  "generated": "2026-12-23T16:26:00Z",
+  "last_seen": "2026-12-23T16:26:00Z",
   "last_contact": "2026-12-19T21:06:00Z",
   "health": {
     "outside_temp_c": null,
-    "cpu_temp_c": 39.7,
-    "uptime_s": 238420,
+    "cpu_temp_c": 40.2,
+    "uptime_s": 242031,
     "disk_free_gb": 10.4
   },
   "passes": [
@@ -25,11 +25,11 @@
       "satellite": "METEOR-M2 3",
       "aos": "2026-12-24T09:18:10Z",
       "los": "2026-12-24T09:33:33Z",
-      "max_elevation": 84.4
+      "max_elevation": 84.5
     },
     {
       "satellite": "METEOR-M2 4",
-      "aos": "2026-12-24T12:47:52Z",
+      "aos": "2026-12-24T12:47:53Z",
       "los": "2026-12-24T13:02:31Z",
       "max_elevation": 36.5
     },
