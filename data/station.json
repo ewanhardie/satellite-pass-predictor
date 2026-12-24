@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-24T00:15:34Z",
-  "last_seen": "2026-12-24T00:15:34Z",
+  "generated": "2026-12-24T00:22:26Z",
+  "last_seen": "2026-12-24T00:22:26Z",
   "last_contact": "2026-12-19T21:06:00Z",
   "health": {
     "outside_temp_c": null,
     "cpu_temp_c": 40.8,
-    "uptime_s": 270205,
+    "uptime_s": 270617,
     "disk_free_gb": 10.4
   },
   "passes": [
@@ -61,7 +61,7 @@
           52.8
         ],
         [
-          41.3,
+          41.4,
           67.7
         ],
         [
@@ -174,7 +174,7 @@
           69.1
         ],
         [
-          96.8,
+          96.9,
           84.5
         ],
         [
@@ -263,7 +263,7 @@
           16.3
         ],
         [
-          116.4,
+          116.3,
           20.1
         ],
         [
@@ -361,7 +361,7 @@
         ],
         [
           192.7,
-          10.2
+          10.3
         ],
         [
           195.7,
@@ -369,7 +369,7 @@
         ],
         [
           199.5,
-          17.1
+          17.2
         ],
         [
           204.3,
@@ -380,7 +380,7 @@
           25.9
         ],
         [
-          219.3,
+          219.4,
           30.8
         ],
         [
@@ -481,7 +481,7 @@
           16.4
         ],
         [
-          117.7,
+          117.6,
           20.3
         ],
         [
@@ -595,7 +595,7 @@
         ],
         [
           212.2,
-          25.3
+          25.4
         ],
         [
           220.8,
@@ -614,7 +614,7 @@
           39.5
         ],
         [
-          280.9,
+          281.0,
           37.9
         ],
         [
@@ -666,7 +666,7 @@
   ],
   "latest": {
     "image": "images/latest.jpg",
-    "full": "images/latest-full.jpg",
+    "full": "pass.html?pass=2026-12-19_21-02",
     "alt": "Night-time strip from the 19 December pass: cloud over land on the left, open sea on the right."
   },
   "log": [
@@ -676,23 +676,29 @@
       "max_elevation": 29.8,
       "lock_s": 70,
       "peak_snr_db": 7.7,
-      "link": "images/latest-full.jpg"
+      "link": "pass.html?pass=2026-12-19_21-02",
+      "aos": "2026-12-19T21:01:13Z",
+      "expected_snr_db": 6.1
     },
     {
       "date": "2026-12-15",
       "satellite": "METEOR-M2 3",
-      "max_elevation": 87,
-      "lock_s": 450,
-      "peak_snr_db": null,
-      "link": null
+      "max_elevation": 86.7,
+      "lock_s": 440,
+      "peak_snr_db": 12.8,
+      "link": "pass.html?pass=2026-12-15_09-25",
+      "aos": "2026-12-15T09:27:07Z",
+      "expected_snr_db": 10.9
     },
     {
       "date": "2026-12-14",
       "satellite": "METEOR-M2 3",
-      "max_elevation": null,
-      "lock_s": 150,
-      "peak_snr_db": 14,
-      "link": null
+      "max_elevation": 59.4,
+      "lock_s": 130,
+      "peak_snr_db": 13.4,
+      "link": "pass.html?pass=2026-12-14_09-58",
+      "aos": "2026-12-14T09:50:25Z",
+      "expected_snr_db": 9.7
     }
   ]
 }
