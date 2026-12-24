@@ -11,6 +11,7 @@ What goes into station.json:
 - log:     one row per recorded pass (lock time and peak SNR from its SatDump log), newest first.
            Rows already in station.json are kept, so passes recorded by hand before the scheduler stay in the log.
 - latest:  the newest decoded image, as a wide strip for the pass log
+           Every pass with a lock also gets its own page, made by pass_page.py.
 - health:  CPU temp, uptime (Pi only, "--" on Windows) and free disk space
 """
 
@@ -28,11 +29,11 @@ import track
 from analyse_pass import parse_log, fspl_db
 from config import load_config
 from passes import upcoming_passes, remove_overlaps
+from pass_page import LINK_C_DB, make_page, usable_images
 
 FOLDER_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})_(.+)$") # scheduler's pass folders: 2026-12-20_09-11_METEOR-M2_3
 STRIP_SIZE = (2000, 343)       # size of images/latest.jpg, the wide strip above the pass log
 MIN_BRIGHTNESS = 20            # 0-255: darker images are skipped (a colour composite of a night pass is almost black)
-LINK_C_DB = 144.4              # C in SNR = C - FSPL, fitted by analyse_pass.py (15 Dec Delft: 144.4, 19 Dec Brussels: 144.5)
 TRACK_POINTS = 25              # points along each pass for the sky track on the website
 STILL_RECORDING_S = 120        # a SatDump log written to in the last 2 min means the pass is still being recorded
 
@@ -101,7 +102,7 @@ def predict_pass(sat_cfg, aos, config):
 def pick_image(folder):
     """The image to show for a pass: the 221 colour composite if it isn't too dark, else thermal infrared,
     else any other bright enough image SatDump made. None if the pass produced no usable image."""
-    candidates = sorted(folder.glob("*/*.png")) # SatDump puts images in an instrument subfolder, e.g. MSU-MR
+    candidates = usable_images(folder) # no visible light images if it was a night pass
 
     def preference(path):
         name = path.name.lower()
@@ -133,21 +134,15 @@ def pass_row(folder, aos, sat_cfg, config):
         "lock_s": int((synced[-1]["time"] - synced[0]["time"]).total_seconds()) if synced else 0,
         "peak_snr_db": max(r["snr"] for r in synced) if synced else None,
         "expected_snr_db": expected,
-        "link": None,  # filled in below if the pass has an image
+        "link": None,  # filled in below: the page of this pass
         "last_lock": iso(synced[-1]["time"]) if synced else None,
     }
 
 
-def save_images(image_path, folder, site):
-    """Saves the pass image as images/passes/<pass folder>.jpg, and the wide strip as images/latest.jpg.
-    Returns the path of the full image, relative to the site folder."""
-    out = site / "images" / "passes" / f"{folder.name}.jpg"
-    out.parent.mkdir(parents=True, exist_ok=True)
-
+def save_strip(image_path, site):
+    """Saves the wide strip above the pass log as images/latest.jpg."""
     with Image.open(image_path) as im:
         im = im.convert("RGB")
-        im.save(out, quality=85, progressive=True)
-
         # strip: image turned on its side (north on the left), scaled to the strip width, middle part cut out
         strip = im.rotate(90, expand=True)
         width, height = STRIP_SIZE
@@ -156,7 +151,21 @@ def save_images(image_path, folder, site):
         strip = strip.crop((0, top, width, top + height))
         strip.save(site / "images" / "latest.jpg", quality=82, progressive=True)
 
-    return f"images/passes/{folder.name}.jpg"
+
+def page_link(name):
+    """Link to the page of a pass (pass.html is one page that loads the data of the pass in its address)."""
+    return f"pass.html?pass={name}"
+
+
+def link_manual_passes(site, log_rows):
+    """Hand-entered log rows (no aos) get the numbers and link of their page, if one was made with pass_page.py."""
+    for path in (site / "data" / "passes").glob("*.json"):
+        page = json.loads(path.read_text(encoding="utf-8"))
+        for row in log_rows:
+            if "aos" not in row and row["date"] == page["aos"][:10] and row["satellite"] == page["satellite"]:
+                row.update({key: page[key] for key in ("aos", "max_elevation", "lock_s", "peak_snr_db", "expected_snr_db")})
+                row["link"] = page_link(page["id"])
+                print(f"linked {row['date']} to its page")
 
 
 def read_health(config):
@@ -204,9 +213,14 @@ def build(config):
             continue
 
         row = pass_row(folder, aos, sat_cfg, config)
+        try:
+            page = make_page(folder, config, sat_cfg)
+            row["link"] = page_link(page["id"])
+        except Exception as e: # a problem with one page shouldn't stop the website update
+            print(f"no page for {folder.name}: {e}")
         image = pick_image(folder)
         if image:
-            row["link"] = save_images(image, folder, site)
+            save_strip(image, site)
             latest = {"image": "images/latest.jpg", "full": row["link"],
                       "alt": f"Image from the {sat_cfg['name']} pass of {aos:%d %B %Y}, {aos:%H:%M} UTC."}
         if row["last_lock"] and (last_contact is None or row["last_lock"] > last_contact):
@@ -216,7 +230,11 @@ def build(config):
         added += 1
         print(f"added {folder.name}: lock {row['lock_s']} s, image {'yes' if image else 'no'}")
 
+    link_manual_passes(site, log_rows)
     log_rows.sort(key=lambda row: row.get("aos", row["date"]), reverse=True) # newest first
+
+    if latest and log_rows and not (latest["full"] or "").startswith("pass.html"): # strip of a hand-entered pass
+        latest["full"] = log_rows[0]["link"]
 
     passes = remove_overlaps(upcoming_passes(config), config) # what the scheduler will record
     for p in passes:
