@@ -152,12 +152,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .intro { margin-top: 14px; font-size: 17px; line-height: 1.6; color: var(--mid); max-width: 620px; }
 .section-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 40px; }
 
-.button-outline {
-  padding: 12px 18px; border: 1px solid var(--cyan); border-radius: 2px;
-  color: var(--cyan); font-size: 15px; font-weight: 500; text-decoration: none;
-}
-.button-outline:hover { background: var(--cyan); color: var(--bg); }
-
 /* ---------- pass log ---------- */
 .latest-strip { display: block; margin-top: 28px; border: 1px solid var(--line); }
 .latest-strip img { width: 100%; height: 200px; object-fit: cover; }
@@ -220,20 +214,21 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .expected { margin-left: 10px; font-size: 11px; color: var(--dim); }   /* "expected 9.1 dB" in the pass log */
 
 /* sun = day pass, moon = night pass */
-.light-icon { width: 20px; height: 20px; margin-right: 14px; vertical-align: -3px; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.light-icon { width: 20px; height: 20px; flex-shrink: 0; margin-right: 14px; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sun { fill: var(--amber); stroke: var(--amber); }
 .moon { fill: #8FA3BA; stroke: #8FA3BA; }
 .passed .light-icon { fill: #3A4D63; stroke: #3A4D63; }
 
 /* "i" next to a column title: explanation on hover, tap or keyboard focus */
-.info { position: relative; display: inline-block; margin-left: 6px; }
+.info { position: relative; display: inline-block; margin-left: 2px; vertical-align: -1px; }
 .info-button {
-  width: 16px; height: 16px; padding: 0; border: 1px solid var(--dim); border-radius: 50%; background: none;
-  color: var(--dim); font: 500 10px/1 var(--mono); cursor: help; transition: color 0.2s ease, border-color 0.2s ease;
+  display: block; margin: -8px; padding: 8px; border: 0; background: none;   /* padding = bigger area to hover and tap than the icon itself */
+  color: var(--dim); cursor: help; transition: color 0.2s ease;
 }
-.info:hover .info-button, .info-button:focus { color: var(--cyan); border-color: var(--cyan); }
+.info-button svg { display: block; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
+.info:hover .info-button, .info-button:focus { color: var(--text); }
 .info-box {
-  position: absolute; top: 100%; left: -120px; z-index: 2; width: 320px; margin-top: 8px; padding: 16px 18px;
+  position: absolute; top: 100%; right: -60px; z-index: 2; width: 320px; margin-top: 8px; padding: 16px 18px;
   border: 1px solid var(--line); border-top: 2px solid var(--cyan); background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   font-family: var(--sans); font-size: 14px; font-weight: 400; line-height: 1.55; letter-spacing: normal; color: var(--mid);
   visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0.2s;
@@ -241,14 +236,13 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .info-box::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; }   /* bridges the gap, so the box stays open when the mouse moves onto it */
 .info:hover .info-box, .info-button:focus + .info-box { visibility: visible; opacity: 1; }
 .info-formula { display: block; margin: 10px 0; font-family: var(--mono); font-size: 13px; color: var(--white); }
-.upcoming-table .status-cell { padding-right: 0; text-align: right; }
-.in { font-size: 12px; color: #8FA3BA; }
-.upcoming-table .status-cell .tag { margin-left: 0; }
-.upcoming-table .tag + .in { margin-left: 12px; }
+.aos-cell { display: flex; align-items: center; }
+.in { display: block; margin-top: 4px; font-size: 12px; color: var(--dim); }   /* "in 7 hours", under the AOS time */
+.upcoming-table .tag { margin-left: 12px; vertical-align: 2px; }
 .tag-recording { border-color: var(--cyan); color: var(--cyan); }
 .upcoming-table .passed td, .upcoming-table .passed .aos { color: var(--dim); }
 .upcoming-table .passed .el-fill { background: #2A3A4D; }
-.passed-text { font-size: 11px; letter-spacing: 0.08em; }
+.passed-text { margin-left: 12px; font-size: 11px; letter-spacing: 0.08em; }
 
 /* ---------- signal chain ---------- */
 .chain-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 64px; }

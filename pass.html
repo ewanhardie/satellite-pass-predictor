@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pass report: BRUSSELS-VHF</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pass.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">BRUSSELS-VHF</span>
+        <span class="brand-id">GROUND STATION</span>
+      </a>
+
+      <nav class="nav" aria-label="Sections">
+        <a href="index.html#upcoming">UPCOMING</a>
+        <a href="index.html#log">PASS LOG</a>
+        <a href="index.html#chain">SIGNAL CHAIN</a>
+        <a href="index.html#plan">MISSION PLAN</a>
+        <a href="https://github.com/ewanhardie/satellite-pass-predictor">GITHUB</a>
+      </nav>
+
+      <div class="status"><span><span id="utc-clock">--:--:--</span> UTC</span></div>
+    </div>
+  </header>
+  <!-- one page for every pass: pass.html?pass=2026-12-15_09-25 loads data/passes/2026-12-15_09-25.json (pass.js) -->
+  <main class="container pass">
+    <p class="crumbs"><a href="index.html#log">PASS LOG</a> / <span id="crumb"></span></p>
+    <h1 id="title"></h1>
+    <p class="pass-sub" id="subtitle"></p>
+
+    <div class="pass-top">
+      <section class="panel gallery-panel">
+        <p class="label accent">IMAGES <span class="count" id="image-count"></span></p>
+        <div class="gallery" id="gallery"></div>
+      </section>
+      <div class="pass-side">
+        <dl class="tiles" id="tiles"></dl>
+        <section class="panel"><p class="label accent">LOCK DURING THE PASS</p><div id="lock-bar"></div></section>
+        <section class="panel"><p class="label accent">SIGNAL-TO-NOISE RATIO</p><p class="legend" id="legend-snr"></p><div class="chart" id="chart-snr"></div></section>
+        <section class="panel"><p class="label accent">BIT ERROR RATE</p><p class="legend">Before error correction, lower is better</p><div class="chart" id="chart-ber"></div></section>
+        <section class="panel panel-grow"><p class="label accent">DOPPLER SHIFT</p><p class="legend">Calculated from the orbit, zero at the closest point</p><div class="chart" id="chart-doppler"></div></section>
+      </div>
+    </div>
+
+    <div class="pass-two">
+      <section class="panel"><p class="label accent">LINK BUDGET RESIDUAL</p><p class="legend" id="legend-res"></p><div class="chart" id="chart-res"></div></section>
+      <section class="panel"><p class="label accent">RESIDUAL BY SKY POSITION</p><p class="legend" id="legend-sky"></p><div class="chart chart-sky" id="chart-sky"></div></section>
+    </div>
+
+    <div class="pass-three" id="tables"></div>
+
+    <section class="pass-downloads">
+      <p class="label label-cyan">DOWNLOADS</p>
+      <ul class="downloads" id="downloads"></ul>
+    </section>
+  </main>
+  <footer class="container footer">
+    <span>Brussels-VHF GROUND STATION built by Ewan Hardie, Aerospace Engineering student at TU Delft.</span>
+    <span>Images received by this station from Meteor-M satellites. <a href="https://github.com/ewanhardie/satellite-pass-predictor">Code on GitHub</a></span>
+  </footer>
+  <div class="tip" id="tip" hidden></div>
+  <script src="pass.js"></script>
+</body>
+</html>

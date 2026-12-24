@@ -1,0 +1,26 @@
+18 readings, 13 synced, 10 kept for link budget analysis
+
+WARNING: gain changed during the session [32.8, 42.1, 44.5, 49.6]; readings at other gains are left out of the analysis
+
+WARNING: no TLE found in product.cbor, using current TLE of default satellite 57166 instead
+
+Station: delft (52.02, 4.38)
+
+2 no lock readings
+
+Fitted C = SNR + FSPL = 146.4 dB
+
+TIME (UTC)  SNR (dB)  ELEV (deg)  AZ (deg)  RANGE (km)  MODEL (dB)  RESID (dB)
+------------------------------------------------------------------------------
+  09:58:20      13.4        58.3     275.2         944        11.7        +1.7
+  09:59:10       5.9        48.3     244.2        1054        10.7        -4.8
+  09:59:20       9.8        45.8     240.4        1088        10.4        -0.6
+  09:59:30      11.5        43.4     237.1        1126        10.1        +1.3
+  09:59:40      11.7        41.0     234.2        1167         9.8        +1.9
+  09:59:50      11.4        38.7     231.8        1211         9.5        +1.9
+  10:00:00      11.1        36.6     229.7        1257         9.2        +1.9
+  10:00:10       9.9        34.5     227.8        1306         8.9        +1.0
+  10:00:20       7.5        32.5     226.2        1356         8.5        -1.1
+  10:00:30       4.8        30.6     224.7        1408         8.2        -3.4
+Plot saved to link_budget.png
+Sky map saved to sky_map.png

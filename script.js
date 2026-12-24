@@ -67,7 +67,7 @@ function fillHealth() {
 
 function fillLog() {
   const latest = station.latest;
-  $("latest-link").href = latest.full;
+  $("latest-link").href = latest.full || "#log";
   $("latest-img").src = latest.image;
   $("latest-img").alt = latest.alt;
 
@@ -100,10 +100,12 @@ function fillLog() {
 
     const linkCell = document.createElement("td");
     linkCell.className = "row-link";
-    const link = document.createElement("a");
-    link.href = pass.link || "#";
-    link.textContent = "VIEW PASS";
-    linkCell.append(link);
+    if (pass.link) {                            // only passes that have a page
+      const link = document.createElement("a");
+      link.href = pass.link;
+      link.textContent = "VIEW PASS";
+      linkCell.append(link);
+    }
     row.append(linkCell);
 
     return row;
@@ -126,11 +128,11 @@ function sunElevation(date) {
   return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(hourAngle)) / rad;
 }
 
-// "in 47 min", "in 5 h 56 min"
+// Roughly how soon: "in 23 minutes", "in 7 hours"
 function timeUntil(ms) {
-  const total = Math.max(1, Math.ceil(ms / 60000));
-  const h = Math.floor(total / 60);
-  return h ? `in ${h} h ${total % 60} min` : `in ${total} min`;
+  const minutes = Math.max(1, Math.ceil(ms / 60000));
+  const [n, unit] = minutes < 60 ? [minutes, "minute"] : [Math.round(minutes / 60), "hour"];
+  return `in ${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 
 function cell(className, ...content) {
@@ -217,7 +219,7 @@ function fillUpcoming(now, current, next) {
   if (!passes.length) {
     const row = document.createElement("tr");
     row.append(cell(null, "No passes planned yet. The station updates this list every hour."));
-    row.firstChild.colSpan = 6;
+    row.firstChild.colSpan = 5;
     $("upcoming-rows").replaceChildren(row);
     return;
   }
@@ -227,8 +229,13 @@ function fillUpcoming(now, current, next) {
     const passed = p.losTime < now;
     if (passed) row.className = "passed";
 
-    const aos = cell(null, span("aos", hm(p.aosTime)));
-    if (p.aosTime.getUTCDate() !== now.getUTCDate()) aos.append(span("aos-day", dayMonth(p.aosTime)));
+    const when = document.createElement("div");  // AOS time, with how soon it is underneath
+    when.append(span("aos", hm(p.aosTime)));
+    if (p.aosTime.getUTCDate() !== now.getUTCDate()) when.append(span("aos-day", dayMonth(p.aosTime)));
+    if (passed) when.append(span("passed-text", "PASSED"));
+    else if (p === current) when.append(span("tag tag-recording", "RECORDING"));
+    else if (p === next) when.append(span("tag", "NEXT"));
+    if (p.aosTime > now) when.append(span("in", timeUntil(p.aosTime - now)));
 
     const fill = span("el-fill", "");
     fill.style.width = `${Math.min(100, (p.max_elevation / 90) * 100)}%`;
@@ -239,19 +246,13 @@ function fillUpcoming(now, current, next) {
     bar.append(track, degrees(p.max_elevation));
 
     const middle = new Date((p.aosTime.getTime() + p.losTime.getTime()) / 2);
-    aos.prepend(lightIcon(sunElevation(middle) > 0));
+    const aos = document.createElement("div");
+    aos.className = "aos-cell";
+    aos.append(lightIcon(sunElevation(middle) > 0), when);
 
-    const status = cell("status-cell");
-    if (passed) status.append(span("passed-text", "PASSED"));
-    else if (p === current) status.append(span("tag tag-recording", "RECORDING"));
-    else {
-      if (p === next) status.append(span("tag", "NEXT"));
-      status.append(span("in", timeUntil(p.aosTime - now)));
-    }
-
-    row.append(aos, cell(null, p.satellite),
+    row.append(cell(null, aos), cell(null, p.satellite),
                cell(null, p.track ? skyPlot(p, now, p === current) : "–"),
-               cell(null, bar), cell(null, show(p.expected_snr_db, decibels)), status);
+               cell(null, bar), cell(null, show(p.expected_snr_db, decibels)));
     return row;
   });
 

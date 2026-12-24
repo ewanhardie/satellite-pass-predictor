@@ -125,17 +125,16 @@
               <th>AOS (UTC)</th><th>SATELLITE</th><th>SKY TRACK</th><th>MAX ELEVATION</th>
               <th>EXPECTED SNR
                 <span class="info">
-                  <button class="info-button" type="button" aria-label="What is expected SNR?" aria-describedby="snr-info">i</button>
+                  <button class="info-button" type="button" aria-label="What is expected SNR?" aria-describedby="snr-info"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" /><path d="M6 5.5V8.7M6 3.3V3.4" /></svg></button>
                   <span class="info-box" id="snr-info" role="tooltip">How far the satellite's signal should rise above the noise at its strongest point, predicted by my link budget.
                     <span class="info-formula">SNR = 144.4 dB − path loss</span>
                     Path loss is how much the signal fades over the distance to the satellite. The 144.4 dB was fitted to passes I recorded earlier. Local radio noise or obstacles can make the real value lower.</span>
                 </span>
               </th>
-              <th><span class="visually-hidden">Status</span></th>
             </tr>
           </thead>
           <tbody id="upcoming-rows">
-            <tr><td colspan="6">Loading passes…</td></tr>
+            <tr><td colspan="5">Loading passes…</td></tr>
           </tbody>
         </table>
       </div>
@@ -150,11 +149,10 @@
           <p class="label label-cyan">PASS LOG</p>
           <h2>Every pass, logged</h2>
         </div>
-        <a class="button-outline" href="#">View all images and data</a>
       </div>
 
       <!-- latest pass image and table rows: filled by script.js from data/station.json -->
-      <a class="latest-strip" id="latest-link" href="images/latest-full.jpg">
+      <a class="latest-strip" id="latest-link" href="#log">
         <img id="latest-img" src="images/latest.jpg" width="2000" height="343" alt="Latest image received by the station.">
       </a>
 

@@ -1,0 +1,1006 @@
+[20:50:11 - 19/12/2026] (E) Usage : ~\Documents\projects\ground-station\satdump\satdump-ui.exe [downlink] [input_level] [input_file] [output_file_or_directory] [additional options as required]
+[20:50:11 - 19/12/2026] (E) Extra options (examples. Any parameter used in modules can be used here) :
+[20:50:11 - 19/12/2026] (E)  --samplerate [baseband_samplerate] --baseband_format [cf32/cs32/cs16/cs8/wav16] --dc_block --iq_swap
+[20:50:11 - 19/12/2026] (D) Starting with OpenGL 4.6.0 NVIDIA 566.36
+[20:50:11 - 19/12/2026] (D) Max texture size: 32768
+[20:50:11 - 19/12/2026] (I)    _____       __  ____                      
+[20:50:11 - 19/12/2026] (I)   / ___/____ _/ /_/ __ \__  ______ ___  ____ 
+[20:50:11 - 19/12/2026] (I)   \__ \/ __ `/ __/ / / / / / / __ `__ \/ __ \
+[20:50:11 - 19/12/2026] (I)  ___/ / /_/ / /_/ /_/ / /_/ / / / / / / /_/ /
+[20:50:11 - 19/12/2026] (I) /____/\__,_/\__/_____/\__,_/_/ /_/ /_/ .___/ 
+[20:50:11 - 19/12/2026] (I)                                     /_/      
+[20:50:11 - 19/12/2026] (I) Starting SatDump v1.2.2
+[20:50:11 - 19/12/2026] (I) 
+[20:50:11 - 19/12/2026] (I) Loading config ~\Documents\projects\ground-station\satdump\satdump_cfg.json
+[20:50:11 - 19/12/2026] (I) Loading user settings ~\AppData\Roaming/satdump/settings.json
+[20:50:11 - 19/12/2026] (I) Loading plugins from ~\Documents\projects\ground-station\satdump\plugins
+[20:50:11 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\aaronia_sdr_support.dll...
+[20:50:21 - 19/12/2026] (E) Error loading ~\Documents\projects\ground-station\satdump\plugins\aaronia_sdr_support.dll! Error : "~\Documents\projects\ground-station\satdump\plugins\aaronia_sdr_support.dll": The specified module could not be found. => src-core\core\plugin.cpp:19
+[20:50:21 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\aim_support.dll...
+[20:50:22 - 19/12/2026] (T) Plugin aim_support loaded!
+[20:50:22 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\airspyhf_sdr_support.dll...
+[20:50:22 - 19/12/2026] (T) Plugin airspyhf_sdr_support loaded!
+[20:50:22 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\airspy_sdr_support.dll...
+[20:50:22 - 19/12/2026] (T) Plugin airspy_sdr_support loaded!
+[20:50:22 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\analog_support.dll...
+[20:50:23 - 19/12/2026] (T) Plugin analog_support loaded!
+[20:50:23 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\aws_support.dll...
+[20:50:23 - 19/12/2026] (T) Plugin aws_support loaded!
+[20:50:23 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\bladerf_sdr_support.dll...
+[20:50:23 - 19/12/2026] (T) Plugin bladerf_sdr_support loaded!
+[20:50:23 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\bluewalker3_support.dll...
+[20:50:24 - 19/12/2026] (T) Plugin bluewalker3_support loaded!
+[20:50:24 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\cluster_support.dll...
+[20:50:24 - 19/12/2026] (T) Plugin cluster_support loaded!
+[20:50:24 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\cpp_compos_support.dll...
+[20:50:25 - 19/12/2026] (T) Plugin standard_cpp_compos loaded!
+[20:50:25 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\cubesat_support.dll...
+[20:50:26 - 19/12/2026] (T) Plugin cubesat_support loaded!
+[20:50:26 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\dmsp_support.dll...
+[20:50:26 - 19/12/2026] (T) Plugin dmsp_support loaded!
+[20:50:26 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\dscovr_support.dll...
+[20:50:36 - 19/12/2026] (T) Plugin dscovr_support loaded!
+[20:50:36 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\dvb_support.dll...
+[20:50:37 - 19/12/2026] (T) Plugin dvb_support loaded!
+[20:50:37 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\elektro_arktika_support.dll...
+[20:50:37 - 19/12/2026] (T) Plugin elektro_arktika_support loaded!
+[20:50:37 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\eos_support.dll...
+[20:50:38 - 19/12/2026] (T) Plugin eos_support loaded!
+[20:50:38 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\fengyun2_support.dll...
+[20:50:38 - 19/12/2026] (T) Plugin fengyun2_support loaded!
+[20:50:38 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\fengyun3_support.dll...
+[20:50:39 - 19/12/2026] (T) Plugin fengyun3_support loaded!
+[20:50:39 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\fengyun4_support.dll...
+[20:50:39 - 19/12/2026] (T) Plugin fenyun4_support loaded!
+[20:50:39 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\gcom_support.dll...
+[20:50:40 - 19/12/2026] (T) Plugin gcom_support loaded!
+[20:50:40 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\geonetcast_support.dll...
+[20:50:40 - 19/12/2026] (T) Plugin geonetcast_support loaded!
+[20:50:40 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\gk2a_support.dll...
+[20:50:40 - 19/12/2026] (T) Plugin gk2a_support loaded!
+[20:50:40 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\goes_support.dll...
+[20:50:41 - 19/12/2026] (T) Plugin goes_support loaded!
+[20:50:41 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\hackrf_sdr_support.dll...
+[20:50:41 - 19/12/2026] (T) Plugin hackrf_sdr_support loaded!
+[20:50:41 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\himawari_support.dll...
+[20:50:42 - 19/12/2026] (T) Plugin himawari_support loaded!
+[20:50:42 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\hinode_support.dll...
+[20:50:42 - 19/12/2026] (T) Plugin hinode_support loaded!
+[20:50:42 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\inmarsat_support.dll...
+[20:50:43 - 19/12/2026] (T) Plugin inmarsat_support loaded!
+[20:50:43 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\jason3_support.dll...
+[20:50:45 - 19/12/2026] (T) Plugin jason3_support loaded!
+[20:50:45 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\jpss_support.dll...
+[20:50:45 - 19/12/2026] (T) Plugin jpss_support loaded!
+[20:50:45 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\landsat_support.dll...
+[20:50:46 - 19/12/2026] (T) Plugin landsat_support loaded!
+[20:50:46 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\limesdr_sdr_support.dll...
+[20:50:46 - 19/12/2026] (T) Plugin limesdr_sdr_support loaded!
+[20:50:46 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\mats_support.dll...
+[20:50:47 - 19/12/2026] (T) Plugin mats_support loaded!
+[20:50:47 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\meteor_support.dll...
+[20:50:47 - 19/12/2026] (T) Plugin meteor_support loaded!
+[20:50:47 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\meteosat_support.dll...
+[20:50:48 - 19/12/2026] (T) Plugin meteosat_support loaded!
+[20:50:48 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\mirisdr_sdr_support.dll...
+[20:50:49 - 19/12/2026] (T) Plugin mirisdr_sdr_support loaded!
+[20:50:49 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\net_source_support.dll...
+[20:50:49 - 19/12/2026] (T) Plugin network_source_support loaded!
+[20:50:49 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\noaa_metop_support.dll...
+[20:50:49 - 19/12/2026] (T) Plugin noaa_metop_support loaded!
+[20:50:49 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\oceansat_support.dll...
+[20:50:50 - 19/12/2026] (T) Plugin oceansat_support loaded!
+[20:50:50 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\official_products_loader_support.dll...
+[20:50:50 - 19/12/2026] (T) Plugin official_products_loader_support loaded!
+[20:50:50 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\official_products_support.dll...
+[20:50:50 - 19/12/2026] (T) Plugin official_products_support loaded!
+[20:50:50 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\orbcomm_support.dll...
+[20:50:51 - 19/12/2026] (T) Plugin orbcomm_support loaded!
+[20:50:51 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\others_support.dll...
+[20:50:51 - 19/12/2026] (T) Plugin others_support loaded!
+[20:50:51 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\plutosdr_sdr_support.dll...
+[20:50:52 - 19/12/2026] (T) Plugin plutosdr_sdr_support loaded!
+[20:50:52 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\portaudio_audio_sink.dll...
+[20:50:52 - 19/12/2026] (T) Plugin rtaudio_audio_sink loaded!
+[20:50:52 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\proba_support.dll...
+[20:50:52 - 19/12/2026] (T) Plugin proba_support loaded!
+[20:50:52 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\remote_sdr_support.dll...
+[20:50:53 - 19/12/2026] (T) Plugin remote_sdr_support loaded!
+[20:50:53 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\rfnm_sdr_support.dll...
+[20:50:53 - 19/12/2026] (T) Plugin rfnm_sdr_support loaded!
+[20:50:53 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\rtlsdr_sdr_support.dll...
+[20:50:54 - 19/12/2026] (T) Plugin rtlsdr_sdr_support loaded!
+[20:50:54 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\rtltcp_support.dll...
+[20:51:04 - 19/12/2026] (T) Plugin rtltcp_support loaded!
+[20:51:04 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\sdrplay_sdr_support.dll...
+[20:51:04 - 19/12/2026] (E) Could not open the SDRPlay API, perhaps the service is not running?
+[20:51:04 - 19/12/2026] (T) Plugin sdrplay_sdr_support loaded!
+[20:51:04 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\sdrpp_server_support.dll...
+[20:51:14 - 19/12/2026] (T) Plugin spyserver_support loaded!
+[20:51:14 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\simd_sse41.dll...
+[20:51:15 - 19/12/2026] (T) Plugin simd_sse41 loaded!
+[20:51:15 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\spacex_support.dll...
+[20:51:15 - 19/12/2026] (T) Plugin spacex_support loaded!
+[20:51:15 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\spyserver_support.dll...
+[20:51:16 - 19/12/2026] (T) Plugin spyserver_support loaded!
+[20:51:16 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\stereo_support.dll...
+[20:51:16 - 19/12/2026] (T) Plugin stereo_support loaded!
+[20:51:16 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\tubsat_support.dll...
+[20:51:17 - 19/12/2026] (T) Plugin tubsat_support loaded!
+[20:51:17 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\umka_support.dll...
+[20:51:17 - 19/12/2026] (T) Plugin umka_support loaded!
+[20:51:17 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\usrp_sdr_support.dll...
+[20:51:18 - 19/12/2026] (T) Plugin usrp_sdr_support loaded!
+[20:51:18 - 19/12/2026] (T) Loading plugin ~\Documents\projects\ground-station\satdump\plugins\wsf_support.dll...
+[20:51:18 - 19/12/2026] (T) Plugin wsf_support loaded!
+[20:51:18 - 19/12/2026] (D) Loaded plugins (57) : 
+[20:51:18 - 19/12/2026] (D)  - aim_support
+[20:51:18 - 19/12/2026] (D)  - airspy_sdr_support
+[20:51:18 - 19/12/2026] (D)  - airspyhf_sdr_support
+[20:51:18 - 19/12/2026] (D)  - analog_support
+[20:51:18 - 19/12/2026] (D)  - aws_support
+[20:51:18 - 19/12/2026] (D)  - bladerf_sdr_support
+[20:51:18 - 19/12/2026] (D)  - bluewalker3_support
+[20:51:18 - 19/12/2026] (D)  - cluster_support
+[20:51:18 - 19/12/2026] (D)  - cubesat_support
+[20:51:18 - 19/12/2026] (D)  - dmsp_support
+[20:51:18 - 19/12/2026] (D)  - dscovr_support
+[20:51:18 - 19/12/2026] (D)  - dvb_support
+[20:51:18 - 19/12/2026] (D)  - elektro_arktika_support
+[20:51:18 - 19/12/2026] (D)  - eos_support
+[20:51:18 - 19/12/2026] (D)  - fengyun2_support
+[20:51:18 - 19/12/2026] (D)  - fengyun3_support
+[20:51:18 - 19/12/2026] (D)  - fenyun4_support
+[20:51:18 - 19/12/2026] (D)  - gcom_support
+[20:51:18 - 19/12/2026] (D)  - geonetcast_support
+[20:51:18 - 19/12/2026] (D)  - gk2a_support
+[20:51:18 - 19/12/2026] (D)  - goes_support
+[20:51:18 - 19/12/2026] (D)  - hackrf_sdr_support
+[20:51:18 - 19/12/2026] (D)  - himawari_support
+[20:51:18 - 19/12/2026] (D)  - hinode_support
+[20:51:18 - 19/12/2026] (D)  - inmarsat_support
+[20:51:18 - 19/12/2026] (D)  - jason3_support
+[20:51:18 - 19/12/2026] (D)  - jpss_support
+[20:51:18 - 19/12/2026] (D)  - landsat_support
+[20:51:18 - 19/12/2026] (D)  - limesdr_sdr_support
+[20:51:18 - 19/12/2026] (D)  - mats_support
+[20:51:18 - 19/12/2026] (D)  - meteor_support
+[20:51:18 - 19/12/2026] (D)  - meteosat_support
+[20:51:18 - 19/12/2026] (D)  - mirisdr_sdr_support
+[20:51:18 - 19/12/2026] (D)  - network_source_support
+[20:51:18 - 19/12/2026] (D)  - noaa_metop_support
+[20:51:18 - 19/12/2026] (D)  - oceansat_support
+[20:51:18 - 19/12/2026] (D)  - official_products_loader_support
+[20:51:18 - 19/12/2026] (D)  - official_products_support
+[20:51:18 - 19/12/2026] (D)  - orbcomm_support
+[20:51:18 - 19/12/2026] (D)  - others_support
+[20:51:18 - 19/12/2026] (D)  - plutosdr_sdr_support
+[20:51:18 - 19/12/2026] (D)  - proba_support
+[20:51:18 - 19/12/2026] (D)  - remote_sdr_support
+[20:51:18 - 19/12/2026] (D)  - rfnm_sdr_support
+[20:51:18 - 19/12/2026] (D)  - rtaudio_audio_sink
+[20:51:18 - 19/12/2026] (D)  - rtlsdr_sdr_support
+[20:51:18 - 19/12/2026] (D)  - rtltcp_support
+[20:51:18 - 19/12/2026] (D)  - sdrplay_sdr_support
+[20:51:18 - 19/12/2026] (D)  - simd_sse41
+[20:51:18 - 19/12/2026] (D)  - spacex_support
+[20:51:18 - 19/12/2026] (D)  - spyserver_support
+[20:51:18 - 19/12/2026] (D)  - standard_cpp_compos
+[20:51:18 - 19/12/2026] (D)  - stereo_support
+[20:51:18 - 19/12/2026] (D)  - tubsat_support
+[20:51:18 - 19/12/2026] (D)  - umka_support
+[20:51:18 - 19/12/2026] (D)  - usrp_sdr_support
+[20:51:18 - 19/12/2026] (D)  - wsf_support
+[20:51:18 - 19/12/2026] (D) Registered modules (102) : 
+[20:51:18 - 19/12/2026] (D)  - aim_instruments
+[20:51:18 - 19/12/2026] (D)  - angels_argos
+[20:51:18 - 19/12/2026] (D)  - aqua_db_decoder
+[20:51:18 - 19/12/2026] (D)  - aws_instruments
+[20:51:18 - 19/12/2026] (D)  - ax25_decoder
+[20:51:18 - 19/12/2026] (D)  - bw3_decoder
+[20:51:18 - 19/12/2026] (D)  - ccsds_conv_concat_decoder
+[20:51:18 - 19/12/2026] (D)  - ccsds_ldpc_decoder
+[20:51:18 - 19/12/2026] (D)  - ccsds_simple_psk_decoder
+[20:51:18 - 19/12/2026] (D)  - ccsds_turbo_decoder
+[20:51:18 - 19/12/2026] (D)  - cloudsat_cpr
+[20:51:18 - 19/12/2026] (D)  - cluster_instruments
+[20:51:18 - 19/12/2026] (D)  - coriolis_windsat
+[20:51:18 - 19/12/2026] (D)  - cryosat_siral
+[20:51:18 - 19/12/2026] (D)  - dmsp_rtd_decoder
+[20:51:18 - 19/12/2026] (D)  - dmsp_rtd_instruments
+[20:51:18 - 19/12/2026] (D)  - dscovr_instruments
+[20:51:18 - 19/12/2026] (D)  - dvbs2_demod
+[20:51:18 - 19/12/2026] (D)  - dvbs2_ts_extractor
+[20:51:18 - 19/12/2026] (D)  - dvbs_demod
+[20:51:18 - 19/12/2026] (D)  - elektro_arktika_msugs
+[20:51:18 - 19/12/2026] (D)  - elektro_lrit_data_decoder
+[20:51:18 - 19/12/2026] (D)  - eos_instruments
+[20:51:18 - 19/12/2026] (D)  - falcon_decoder
+[20:51:18 - 19/12/2026] (D)  - fengyun_ahrpt_decoder
+[20:51:18 - 19/12/2026] (D)  - fengyun_mpt_decoder
+[20:51:18 - 19/12/2026] (D)  - fengyun_svissr_decoder
+[20:51:18 - 19/12/2026] (D)  - fengyun_svissr_image_decoder
+[20:51:18 - 19/12/2026] (D)  - fsk_demod
+[20:51:18 - 19/12/2026] (D)  - fy3_instruments
+[20:51:18 - 19/12/2026] (D)  - fy4_lrit_data_decoder
+[20:51:18 - 19/12/2026] (D)  - gcom1_instruments
+[20:51:18 - 19/12/2026] (D)  - generic_analog_demod
+[20:51:18 - 19/12/2026] (D)  - geonetcast_decoder
+[20:51:18 - 19/12/2026] (D)  - geoscan_data_decoder
+[20:51:18 - 19/12/2026] (D)  - geoscan_decoder
+[20:51:18 - 19/12/2026] (D)  - gk2a_lrit_data_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_grb_cadu_extractor
+[20:51:18 - 19/12/2026] (D)  - goes_grb_data_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_gvar_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_gvar_image_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_lrit_data_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_mdl_decoder
+[20:51:18 - 19/12/2026] (D)  - goes_sd_image_decoder
+[20:51:18 - 19/12/2026] (D)  - goesn_sd_decoder
+[20:51:18 - 19/12/2026] (D)  - goesr_instruments
+[20:51:18 - 19/12/2026] (D)  - himawaricast_data_decoder
+[20:51:18 - 19/12/2026] (D)  - hinode_instruments
+[20:51:18 - 19/12/2026] (D)  - inmarsat_aero_decoder
+[20:51:18 - 19/12/2026] (D)  - inmarsat_aero_parser
+[20:51:18 - 19/12/2026] (D)  - inmarsat_stdc_decoder
+[20:51:18 - 19/12/2026] (D)  - inmarsat_stdc_parser
+[20:51:18 - 19/12/2026] (D)  - jason3_instruments
+[20:51:18 - 19/12/2026] (D)  - jpss_instruments
+[20:51:18 - 19/12/2026] (D)  - ldcm_instruments
+[20:51:18 - 19/12/2026] (D)  - lucky7_decoder
+[20:51:18 - 19/12/2026] (D)  - lucky7_demod
+[20:51:18 - 19/12/2026] (D)  - mats_instruments
+[20:51:18 - 19/12/2026] (D)  - meteor_hrpt_decoder
+[20:51:18 - 19/12/2026] (D)  - meteor_instruments
+[20:51:18 - 19/12/2026] (D)  - meteor_lrpt_decoder
+[20:51:18 - 19/12/2026] (D)  - meteor_msumr_lrpt
+[20:51:18 - 19/12/2026] (D)  - meteor_qpsk_kmss_decoder
+[20:51:18 - 19/12/2026] (D)  - meteor_xband_decoder
+[20:51:18 - 19/12/2026] (D)  - meteor_xband_instruments
+[20:51:18 - 19/12/2026] (D)  - metop_ahrpt_decoder
+[20:51:18 - 19/12/2026] (D)  - metop_dump_decoder
+[20:51:18 - 19/12/2026] (D)  - metop_instruments
+[20:51:18 - 19/12/2026] (D)  - msg_instruments
+[20:51:18 - 19/12/2026] (D)  - network_client
+[20:51:18 - 19/12/2026] (D)  - network_server
+[20:51:18 - 19/12/2026] (D)  - noaa_apt_decoder
+[20:51:18 - 19/12/2026] (D)  - noaa_apt_demod
+[20:51:18 - 19/12/2026] (D)  - noaa_dsb_decoder
+[20:51:18 - 19/12/2026] (D)  - noaa_gac_decoder
+[20:51:18 - 19/12/2026] (D)  - noaa_hrpt_decoder
+[20:51:18 - 19/12/2026] (D)  - noaa_instruments
+[20:51:18 - 19/12/2026] (D)  - oceansat2_db_decoder
+[20:51:18 - 19/12/2026] (D)  - oceansat_ocm
+[20:51:18 - 19/12/2026] (D)  - off2pro
+[20:51:18 - 19/12/2026] (D)  - orb_decoder_test
+[20:51:18 - 19/12/2026] (D)  - orbcomm_plotter
+[20:51:18 - 19/12/2026] (D)  - orbcomm_stx_auto_demod
+[20:51:18 - 19/12/2026] (D)  - orbcomm_stx_demod
+[20:51:18 - 19/12/2026] (D)  - pm_demod
+[20:51:18 - 19/12/2026] (D)  - proba_instruments
+[20:51:18 - 19/12/2026] (D)  - products_processor
+[20:51:18 - 19/12/2026] (D)  - psk_demod
+[20:51:18 - 19/12/2026] (D)  - s2_udp_cadu_extractor
+[20:51:18 - 19/12/2026] (D)  - saral_argos
+[20:51:18 - 19/12/2026] (D)  - scisat1_instruments
+[20:51:18 - 19/12/2026] (D)  - sdpsk_demod
+[20:51:18 - 19/12/2026] (D)  - soft2hard
+[20:51:18 - 19/12/2026] (D)  - spacex_tlm_decoder
+[20:51:18 - 19/12/2026] (D)  - spino_decoder
+[20:51:18 - 19/12/2026] (D)  - stereo_instruments
+[20:51:18 - 19/12/2026] (D)  - terra_db_demod
+[20:51:18 - 19/12/2026] (D)  - tubin_decoder
+[20:51:18 - 19/12/2026] (D)  - umka1_decoder
+[20:51:18 - 19/12/2026] (D)  - wsfm_instruments
+[20:51:18 - 19/12/2026] (D)  - xfsk_burst_demod
+[20:51:18 - 19/12/2026] (D)  - xrit_goesrecv_publisher
+[20:51:18 - 19/12/2026] (I) Loading system pipelines from ~\Documents\projects\ground-station\satdump\pipelines
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\ACE.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Aditya.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\AIM.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\AWS.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\BlueWalker3.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Chandrayaan.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Cloudsat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Cluster.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Coriolis.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Cosmos.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Cryosat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\DMSP.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\DSCOVR.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\DVB_Test.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Elektro_Arktika.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\EOS.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-2.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-3.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-4.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\FORMOSAT.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\GCOM.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\GeoNetCast.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Geoscan.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\GK2A.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\GOES.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Hera.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Himawari.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Hinode.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\IM-1.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Inmarsat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Insat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Integral.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Iris.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Jason-3.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\JPSS.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Juice.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\KPLO.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\LandSat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Lucky7.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\MATS.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Meteor-M.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\MetOp.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\MSG.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\NOAA.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Oceansat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\ODIN.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Orbcomm.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Orion.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\ORX.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Others.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Peregrine.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Proba.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Psyche.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Queqiao.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\SAOCOM.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Sentinel-6.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\SLIM.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Sonate-2.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\SpaceX.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Stereo.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Test.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\TGO.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Tianwen.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\TUBSAT.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\UmKA.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\UVSQ.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\VERONIKA.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\ViaSat.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\Work-In-Progress.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\WSF-M.json
+[20:51:18 - 19/12/2026] (T) Found system pipeline file ~\Documents\projects\ground-station\satdump\pipelines\XMM-Newton.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\ACE.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\AIM.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\AWS.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Aditya.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\BlueWalker3.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Chandrayaan.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Cloudsat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Cluster.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Coriolis.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Cosmos.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Cryosat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\DMSP.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\DSCOVR.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\DVB_Test.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\EOS.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Elektro_Arktika.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\FORMOSAT.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-2.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-3.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\FengYun-4.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\GCOM.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\GK2A.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\GOES.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\GeoNetCast.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Geoscan.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Hera.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Himawari.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Hinode.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\IM-1.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Inmarsat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Insat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Integral.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Iris.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\JPSS.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Jason-3.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Juice.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\KPLO.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\LandSat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Lucky7.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\MATS.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\MSG.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\MetOp.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Meteor-M.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\NOAA.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\ODIN.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\ORX.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Oceansat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Orbcomm.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Orion.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Others.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Peregrine.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Proba.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Psyche.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Queqiao.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\SAOCOM.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\SLIM.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Sentinel-6.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Sonate-2.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\SpaceX.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Stereo.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\TGO.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\TUBSAT.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Test.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Tianwen.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\UVSQ.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\UmKA.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\VERONIKA.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\ViaSat.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\WSF-M.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\Work-In-Progress.json
+[20:51:18 - 19/12/2026] (I) Loading pipelines from file ~\Documents\projects\ground-station\satdump\pipelines\XMM-Newton.json
+[20:51:19 - 19/12/2026] (D) Registered pipelines :
+[20:51:19 - 19/12/2026] (D)  - ace_s_link
+[20:51:19 - 19/12/2026] (D)  - adityal1_tlm_link
+[20:51:19 - 19/12/2026] (D)  - aeolus_dump
+[20:51:19 - 19/12/2026] (D)  - aim_dump
+[20:51:19 - 19/12/2026] (D)  - spino_2400
+[20:51:19 - 19/12/2026] (D)  - angels_l_band
+[20:51:19 - 19/12/2026] (D)  - aqua_db
+[20:51:19 - 19/12/2026] (D)  - arktika_ggak
+[20:51:19 - 19/12/2026] (D)  - arktika_rdas
+[20:51:19 - 19/12/2026] (D)  - aura_db
+[20:51:19 - 19/12/2026] (D)  - aws_pfm
+[20:51:19 - 19/12/2026] (D)  - bluewalker3_narrow
+[20:51:19 - 19/12/2026] (D)  - bluewalker3_wide
+[20:51:19 - 19/12/2026] (D)  - CALIPSO
+[20:51:19 - 19/12/2026] (D)  - cfosat1_dump
+[20:51:19 - 19/12/2026] (D)  - chandrayaan3_link_1k
+[20:51:19 - 19/12/2026] (D)  - chandrayaan3_link_2k
+[20:51:19 - 19/12/2026] (D)  - chandrayaan3_link_4k
+[20:51:19 - 19/12/2026] (D)  - chandrayaan3_link_8k
+[20:51:19 - 19/12/2026] (D)  - cheops_link
+[20:51:19 - 19/12/2026] (D)  - chinese_spaceplane_sband
+[20:51:19 - 19/12/2026] (D)  - cloudsat_link
+[20:51:19 - 19/12/2026] (D)  - cluster_hr_link
+[20:51:19 - 19/12/2026] (D)  - cluster_lr_link
+[20:51:19 - 19/12/2026] (D)  - colibri_s_uhf
+[20:51:19 - 19/12/2026] (D)  - coriolis_db
+[20:51:19 - 19/12/2026] (D)  - cosmos_2558_dump
+[20:51:19 - 19/12/2026] (D)  - cosmos_2518_sband
+[20:51:19 - 19/12/2026] (D)  - crew_dragon_tlm
+[20:51:19 - 19/12/2026] (D)  - cryosat_dump
+[20:51:19 - 19/12/2026] (D)  - off2pro
+[20:51:19 - 19/12/2026] (D)  - dmsp_rtd
+[20:51:19 - 19/12/2026] (D)  - dscovr_hr
+[20:51:19 - 19/12/2026] (D)  - dscovr_tlm
+[20:51:19 - 19/12/2026] (D)  - dvbs_test
+[20:51:19 - 19/12/2026] (D)  - dvbs2_test
+[20:51:19 - 19/12/2026] (D)  - elektro_ggak
+[20:51:19 - 19/12/2026] (D)  - elektro_hrit
+[20:51:19 - 19/12/2026] (D)  - elektro_lrit
+[20:51:19 - 19/12/2026] (D)  - elektro_rdas
+[20:51:19 - 19/12/2026] (D)  - eumetcast_africa
+[20:51:19 - 19/12/2026] (D)  - falcon9_tlm
+[20:51:19 - 19/12/2026] (D)  - fengyun_svissr
+[20:51:19 - 19/12/2026] (D)  - fengyun3_ab_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_abc_dpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_abc_mpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_c_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_d_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_d_dpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_e_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_e_dpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_f_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_f_dpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_g_ahrpt
+[20:51:19 - 19/12/2026] (D)  - fengyun3_tlm_old
+[20:51:19 - 19/12/2026] (D)  - fengyun3_tlm
+[20:51:19 - 19/12/2026] (D)  - fengyun4_a_hrit23
+[20:51:19 - 19/12/2026] (D)  - fengyun4_a_lrit
+[20:51:19 - 19/12/2026] (D)  - fengyun4_b_lrit
+[20:51:19 - 19/12/2026] (D)  - formosat5_s_dump
+[20:51:19 - 19/12/2026] (D)  - formosat7_s_dump
+[20:51:19 - 19/12/2026] (D)  - gcom_s_band
+[20:51:19 - 19/12/2026] (D)  - gcom_c1_link
+[20:51:19 - 19/12/2026] (D)  - gcom_w1_link
+[20:51:19 - 19/12/2026] (D)  - generic_analog_demod
+[20:51:19 - 19/12/2026] (D)  - geonetcast
+[20:51:19 - 19/12/2026] (D)  - gfsk_test
+[20:51:19 - 19/12/2026] (D)  - gk2a_cdas
+[20:51:19 - 19/12/2026] (D)  - gk2a_hrit
+[20:51:19 - 19/12/2026] (D)  - gk2a_lrit
+[20:51:19 - 19/12/2026] (D)  - gk2a_lrit_tcp
+[20:51:19 - 19/12/2026] (D)  - goes_gvar
+[20:51:19 - 19/12/2026] (D)  - goesn_cda
+[20:51:19 - 19/12/2026] (D)  - goes_lrit
+[20:51:19 - 19/12/2026] (D)  - goes_mdl
+[20:51:19 - 19/12/2026] (D)  - goesn_sd
+[20:51:19 - 19/12/2026] (D)  - goesn_sounder
+[20:51:19 - 19/12/2026] (D)  - goesr_cda
+[20:51:19 - 19/12/2026] (D)  - goesr_cda_4k
+[20:51:19 - 19/12/2026] (D)  - goes_grb
+[20:51:19 - 19/12/2026] (D)  - goes_hrit
+[20:51:19 - 19/12/2026] (D)  - goes_hrit_tcp
+[20:51:19 - 19/12/2026] (D)  - goesr_raw
+[20:51:19 - 19/12/2026] (D)  - grace_fo_link
+[20:51:19 - 19/12/2026] (D)  - hera_x_link
+[20:51:19 - 19/12/2026] (D)  - himawaricast
+[20:51:19 - 19/12/2026] (D)  - hinode_s_dump
+[20:51:19 - 19/12/2026] (D)  - hinode_s_tlm
+[20:51:19 - 19/12/2026] (D)  - horizon_uhf
+[20:51:19 - 19/12/2026] (D)  - im1_s_tlm
+[20:51:19 - 19/12/2026] (D)  - inmarsat_aero_6
+[20:51:19 - 19/12/2026] (D)  - inmarsat_aero_12
+[20:51:19 - 19/12/2026] (D)  - inmarsat_aero_105
+[20:51:19 - 19/12/2026] (D)  - inmarsat_aero_84
+[20:51:19 - 19/12/2026] (D)  - inmarsat_std_c
+[20:51:19 - 19/12/2026] (D)  - insat_3d_imager
+[20:51:19 - 19/12/2026] (D)  - inspiresat7_tlm
+[20:51:19 - 19/12/2026] (D)  - integral_s_link
+[20:51:19 - 19/12/2026] (D)  - iris_s_dump
+[20:51:19 - 19/12/2026] (D)  - iris_dump
+[20:51:19 - 19/12/2026] (D)  - jason3_link
+[20:51:19 - 19/12/2026] (D)  - jpss_hrd
+[20:51:19 - 19/12/2026] (D)  - jpss_tlm
+[20:51:19 - 19/12/2026] (D)  - juice_x_link
+[20:51:19 - 19/12/2026] (D)  - kplo_sband_link
+[20:51:19 - 19/12/2026] (D)  - landsat_ldcm_tlm
+[20:51:19 - 19/12/2026] (D)  - landsat_ldcm_link
+[20:51:19 - 19/12/2026] (D)  - lucky7_link
+[20:51:19 - 19/12/2026] (D)  - tgo_link
+[20:51:19 - 19/12/2026] (D)  - mats_dump
+[20:51:19 - 19/12/2026] (D)  - meteor_hrpt
+[20:51:19 - 19/12/2026] (D)  - meteor_m2_lrpt
+[20:51:19 - 19/12/2026] (D)  - meteor_m2-x_lrpt
+[20:51:19 - 19/12/2026] (D)  - meteor_m2-x_lrpt_80k
+[20:51:19 - 19/12/2026] (D)  - meteor_m_kmss_bpsk_db
+[20:51:19 - 19/12/2026] (D)  - meteor_m_kmss_qpsk_dump
+[20:51:19 - 19/12/2026] (D)  - meteor_m_mtvza_dump
+[20:51:19 - 19/12/2026] (D)  - metop_ahrpt
+[20:51:19 - 19/12/2026] (D)  - metop_dump
+[20:51:19 - 19/12/2026] (D)  - msg_raw
+[20:51:19 - 19/12/2026] (D)  - neossat_dump
+[20:51:19 - 19/12/2026] (D)  - noaa_apt
+[20:51:19 - 19/12/2026] (D)  - noaa_dsb
+[20:51:19 - 19/12/2026] (D)  - noaa_gac
+[20:51:19 - 19/12/2026] (D)  - noaa_hrpt
+[20:51:19 - 19/12/2026] (D)  - oceansat2_db
+[20:51:19 - 19/12/2026] (D)  - oceansat3_argos
+[20:51:19 - 19/12/2026] (D)  - oceansat3_dump
+[20:51:19 - 19/12/2026] (D)  - odin_dump
+[20:51:19 - 19/12/2026] (D)  - ominous_orb
+[20:51:19 - 19/12/2026] (D)  - ops_sat_s_link
+[20:51:19 - 19/12/2026] (D)  - orbcomm_stx
+[20:51:19 - 19/12/2026] (D)  - orbcomm_stx_auto
+[20:51:19 - 19/12/2026] (D)  - orbcomm_stx_auto_plotter
+[20:51:19 - 19/12/2026] (D)  - orion_link
+[20:51:19 - 19/12/2026] (D)  - orx_link
+[20:51:19 - 19/12/2026] (D)  - gazelle_l_band
+[20:51:19 - 19/12/2026] (D)  - paz_s_tlm
+[20:51:19 - 19/12/2026] (D)  - peregrine_x_tlm
+[20:51:19 - 19/12/2026] (D)  - pretty_s_dump
+[20:51:19 - 19/12/2026] (D)  - prisma_dump
+[20:51:19 - 19/12/2026] (D)  - proba1_dump
+[20:51:19 - 19/12/2026] (D)  - proba2_dump
+[20:51:19 - 19/12/2026] (D)  - probav_s_dump
+[20:51:19 - 19/12/2026] (D)  - probav_x_dump
+[20:51:19 - 19/12/2026] (D)  - pvcc_s_dump
+[20:51:19 - 19/12/2026] (D)  - pvcc_x_dump
+[20:51:19 - 19/12/2026] (D)  - psyche_hr
+[20:51:19 - 19/12/2026] (D)  - queqiao2_bpsk_science_s_link
+[20:51:19 - 19/12/2026] (D)  - queqiao2_oqpsk_science_s_link
+[20:51:19 - 19/12/2026] (D)  - queqiao2_s_link
+[20:51:19 - 19/12/2026] (D)  - rtumirea1_uhf
+[20:51:19 - 19/12/2026] (D)  - saocom_1ab_tlm_dump
+[20:51:19 - 19/12/2026] (D)  - saral_l_band
+[20:51:19 - 19/12/2026] (D)  - scisat1_dump
+[20:51:19 - 19/12/2026] (D)  - sentinel6_tlm
+[20:51:19 - 19/12/2026] (D)  - sentinel6_dump
+[20:51:19 - 19/12/2026] (D)  - slim_tlm_link
+[20:51:19 - 19/12/2026] (D)  - smap_s_link
+[20:51:19 - 19/12/2026] (D)  - smos_tlm
+[20:51:19 - 19/12/2026] (D)  - smos_dump
+[20:51:19 - 19/12/2026] (D)  - sonate2_dump
+[20:51:19 - 19/12/2026] (D)  - starship_tlm
+[20:51:19 - 19/12/2026] (D)  - stereo_hr
+[20:51:19 - 19/12/2026] (D)  - stereo_lr
+[20:51:19 - 19/12/2026] (D)  - stratosat_tk1_uhf
+[20:51:19 - 19/12/2026] (D)  - npp_hrd
+[20:51:19 - 19/12/2026] (D)  - swot_tlm
+[20:51:19 - 19/12/2026] (D)  - syracuse3b_tlm
+[20:51:19 - 19/12/2026] (D)  - terra_db
+[20:51:19 - 19/12/2026] (D)  - test_custom
+[20:51:19 - 19/12/2026] (D)  - tiahne1_tlm
+[20:51:19 - 19/12/2026] (D)  - tianwen1_link
+[20:51:19 - 19/12/2026] (D)  - timed_dump
+[20:51:19 - 19/12/2026] (D)  - tubin_x_dump
+[20:51:19 - 19/12/2026] (D)  - tusur_go_uhf
+[20:51:19 - 19/12/2026] (D)  - umka_1_dump
+[20:51:19 - 19/12/2026] (D)  - veronika_link
+[20:51:19 - 19/12/2026] (D)  - viasat3_tlm_12200
+[20:51:19 - 19/12/2026] (D)  - viasat3_tlm
+[20:51:19 - 19/12/2026] (D)  - vizard_ion_uhf
+[20:51:19 - 19/12/2026] (D)  - wsf_m_db
+[20:51:19 - 19/12/2026] (D)  - xmm_newton_s_link
+[20:51:19 - 19/12/2026] (D)  - youthsat_dump
+[20:51:19 - 19/12/2026] (D)  - yunhai_ahrpt
+[20:51:19 - 19/12/2026] (I) Found OpenCL Devices (2) :
+[20:51:19 - 19/12/2026] (D)  - NVIDIA GeForce RTX 3050 Laptop GPU
+[20:51:19 - 19/12/2026] (D)  - gfx90c
+[20:51:19 - 19/12/2026] (I) Loading TLEs from ~\AppData\Roaming/satdump/satdump_tles.txt
+[20:51:19 - 19/12/2026] (I) 15767 TLEs loaded!
+[20:51:21 - 19/12/2026] (D) Device File Source
+[20:51:21 - 19/12/2026] (D) Device Network Source
+[20:51:21 - 19/12/2026] (D) Device PlutoSDR IP
+[20:51:21 - 19/12/2026] (D) Device RTLSDRBlog Blog V4 #00000001
+[20:51:21 - 19/12/2026] (D) Device RTL-TCP
+[20:51:21 - 19/12/2026] (D) Device SDR++ Server
+[20:51:21 - 19/12/2026] (D) Device SpyServer
+[20:51:21 - 19/12/2026] (T) FFT Rate 8333, Samplerate 1000000, Final Size 8192, Skip 141
+[20:51:21 - 19/12/2026] (I) http://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle
+[20:51:23 - 19/12/2026] (I) Failed getting TLEs. Retrying...
+[20:51:23 - 19/12/2026] (W) Failed to get TLE for http://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle
+[20:51:23 - 19/12/2026] (E) Error updating TLEs. Not updated.
+[21:01:37 - 19/12/2026] (D) Set RTL-SDR samplerate to 1024000
+[21:01:38 - 19/12/2026] (D) Set RTL-SDR frequency to 137900000
+[21:01:38 - 19/12/2026] (D) Set RTL-SDR Bias to 0
+[21:01:38 - 19/12/2026] (D) Set RTL-SDR AGC to 0
+[21:01:38 - 19/12/2026] (D) Set RTL-SDR Gain to 37.2
+[21:01:38 - 19/12/2026] (T) FFT Rate 8533, Samplerate 1024000, Final Size 8192, Skip 341
+[21:01:38 - 19/12/2026] (T) RTL-SDR Buffer size 17408
+[21:02:35 - 19/12/2026] (T) Start pipeline...
+[21:02:35 - 19/12/2026] (I) Generated folder name : ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz
+[21:02:35 - 19/12/2026] (D) Parameters :
+[21:02:35 - 19/12/2026] (D)    - baseband_format : "cf32"
+[21:02:35 - 19/12/2026] (D)    - buffer_size : 1000000
+[21:02:35 - 19/12/2026] (D)    - constellation : "oqpsk"
+[21:02:35 - 19/12/2026] (D)    - dc_block : false
+[21:02:35 - 19/12/2026] (D)    - fill_missing : false
+[21:02:35 - 19/12/2026] (D)    - freq_shift : 0
+[21:02:35 - 19/12/2026] (D)    - iq_swap : false
+[21:02:35 - 19/12/2026] (D)    - pll_bw : 0.002
+[21:02:35 - 19/12/2026] (D)    - rrc_alpha : 0.5
+[21:02:35 - 19/12/2026] (D)    - rs_usecheck : true
+[21:02:35 - 19/12/2026] (D)    - samplerate : 1024000
+[21:02:35 - 19/12/2026] (D)    - satellite_number : "Auto"
+[21:02:35 - 19/12/2026] (D)    - start_timestamp : 1797714155.0
+[21:02:35 - 19/12/2026] (D)    - symbolrate : 72000.0
+[21:02:35 - 19/12/2026] (I) Module psk_demod
+[21:02:35 - 19/12/2026] (D) Parameters :
+[21:02:35 - 19/12/2026] (D)    - baseband_format : "cf32"
+[21:02:35 - 19/12/2026] (D)    - buffer_size : 1000000
+[21:02:35 - 19/12/2026] (D)    - constellation : "oqpsk"
+[21:02:35 - 19/12/2026] (D)    - dc_block : false
+[21:02:35 - 19/12/2026] (D)    - fill_missing : false
+[21:02:35 - 19/12/2026] (D)    - freq_shift : 0
+[21:02:35 - 19/12/2026] (D)    - iq_swap : false
+[21:02:35 - 19/12/2026] (D)    - pll_bw : 0.002
+[21:02:35 - 19/12/2026] (D)    - rrc_alpha : 0.5
+[21:02:35 - 19/12/2026] (D)    - rs_usecheck : true
+[21:02:35 - 19/12/2026] (D)    - samplerate : 1024000
+[21:02:35 - 19/12/2026] (D)    - satellite_number : "Auto"
+[21:02:35 - 19/12/2026] (D)    - start_timestamp : 1797714155.0
+[21:02:35 - 19/12/2026] (D)    - symbolrate : 72000.0
+[21:02:35 - 19/12/2026] (D) Parameters :
+[21:02:35 - 19/12/2026] (D)    - baseband_format : "cf32"
+[21:02:35 - 19/12/2026] (D)    - buffer_size : 1000000
+[21:02:35 - 19/12/2026] (D)    - cadu_size : 8192
+[21:02:35 - 19/12/2026] (D)    - constellation : "oqpsk"
+[21:02:35 - 19/12/2026] (D)    - dc_block : false
+[21:02:35 - 19/12/2026] (D)    - derandomize : true
+[21:02:35 - 19/12/2026] (D)    - fill_missing : false
+[21:02:35 - 19/12/2026] (D)    - freq_shift : 0
+[21:02:35 - 19/12/2026] (D)    - iq_swap : false
+[21:02:35 - 19/12/2026] (D)    - nrzm : true
+[21:02:35 - 19/12/2026] (D)    - rs_dualbasis : false
+[21:02:35 - 19/12/2026] (D)    - rs_i : 4
+[21:02:35 - 19/12/2026] (D)    - rs_type : "rs223"
+[21:02:35 - 19/12/2026] (D)    - rs_usecheck : true
+[21:02:35 - 19/12/2026] (D)    - samplerate : 1024000
+[21:02:35 - 19/12/2026] (D)    - satellite_number : "Auto"
+[21:02:35 - 19/12/2026] (D)    - start_timestamp : 1797714155.0
+[21:02:35 - 19/12/2026] (D)    - viterbi_ber_thresold : 0.3
+[21:02:35 - 19/12/2026] (D)    - viterbi_outsync_after : 20
+[21:02:35 - 19/12/2026] (I) Module ccsds_conv_concat_decoder
+[21:02:35 - 19/12/2026] (D) Parameters :
+[21:02:35 - 19/12/2026] (D)    - baseband_format : "cf32"
+[21:02:35 - 19/12/2026] (D)    - buffer_size : 1000000
+[21:02:35 - 19/12/2026] (D)    - cadu_size : 8192
+[21:02:35 - 19/12/2026] (D)    - constellation : "oqpsk"
+[21:02:35 - 19/12/2026] (D)    - dc_block : false
+[21:02:35 - 19/12/2026] (D)    - derandomize : true
+[21:02:35 - 19/12/2026] (D)    - fill_missing : false
+[21:02:35 - 19/12/2026] (D)    - freq_shift : 0
+[21:02:35 - 19/12/2026] (D)    - iq_swap : false
+[21:02:35 - 19/12/2026] (D)    - nrzm : true
+[21:02:35 - 19/12/2026] (D)    - rs_dualbasis : false
+[21:02:35 - 19/12/2026] (D)    - rs_i : 4
+[21:02:35 - 19/12/2026] (D)    - rs_type : "rs223"
+[21:02:35 - 19/12/2026] (D)    - rs_usecheck : true
+[21:02:35 - 19/12/2026] (D)    - samplerate : 1024000
+[21:02:35 - 19/12/2026] (D)    - satellite_number : "Auto"
+[21:02:35 - 19/12/2026] (D)    - start_timestamp : 1797714155.0
+[21:02:35 - 19/12/2026] (D)    - viterbi_ber_thresold : 0.3
+[21:02:35 - 19/12/2026] (D)    - viterbi_outsync_after : 20
+[21:02:35 - 19/12/2026] (T) Volk has the spiral kernel, using it!
+[21:02:35 - 19/12/2026] (T) Volk has the spiral kernel, using it!
+[21:02:35 - 19/12/2026] (D) Input SPS : 14.222222
+[21:02:35 - 19/12/2026] (D) Resample : 1
+[21:02:35 - 19/12/2026] (D) Samplerate : 168000.000000
+[21:02:35 - 19/12/2026] (D) Dec factor : 6.095238
+[21:02:35 - 19/12/2026] (D) Final SPS : 2.333333
+[21:02:35 - 19/12/2026] (I) Start processing...
+[21:02:35 - 19/12/2026] (I) Constellation : oqpsk
+[21:02:35 - 19/12/2026] (I) Using input baseband 
+[21:02:35 - 19/12/2026] (I) Demodulating to ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/meteor_m2-x_lrpt.soft
+[21:02:35 - 19/12/2026] (I) Buffer size : 163840
+[21:02:35 - 19/12/2026] (I) Start processing...
+[21:02:35 - 19/12/2026] (I) Using input symbols 
+[21:02:35 - 19/12/2026] (I) Decoding to ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/meteor_m2-x_lrpt.cadu
+[21:02:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:02:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.432129, Deframer : NOSYNC
+[21:02:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:02:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.408936, Deframer : NOSYNC
+[21:03:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.410156, Deframer : NOSYNC
+[21:03:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.437012, Deframer : NOSYNC
+[21:03:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.412598, Deframer : NOSYNC
+[21:03:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.428467, Deframer : NOSYNC
+[21:03:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.412598, Deframer : NOSYNC
+[21:03:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:03:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.401611, Deframer : NOSYNC
+[21:04:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:04:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.416260, Deframer : NOSYNC
+[21:04:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.000000dB
+[21:04:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.406494, Deframer : NOSYNC
+[21:04:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:04:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.404053, Deframer : NOSYNC
+[21:04:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:04:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.426025, Deframer : NOSYNC
+[21:04:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:04:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.416260, Deframer : NOSYNC
+[21:04:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:04:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.410156, Deframer : NOSYNC
+[21:05:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:05:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.400391, Deframer : NOSYNC
+[21:05:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:05:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.396729, Deframer : NOSYNC
+[21:05:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:05:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.417480, Deframer : NOSYNC
+[21:05:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:05:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.416260, Deframer : NOSYNC
+[21:05:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 0.716141dB
+[21:05:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.386963, Deframer : NOSYNC
+[21:05:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.763246dB, Peak SNR: 1.000513dB
+[21:05:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.344238, Deframer : NOSYNC
+[21:06:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 5.299243dB, Peak SNR: 6.597245dB
+[21:06:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.098877, Deframer : SYNCED
+[21:06:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 5.881145dB, Peak SNR: 6.597245dB
+[21:06:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.076904, Deframer : SYNCED
+[21:06:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 5.683290dB, Peak SNR: 7.196758dB
+[21:06:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.081787, Deframer : SYNCED
+[21:06:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 7.716480dB, Peak SNR: 9.114141dB
+[21:06:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.029297, Deframer : SYNCED
+[21:06:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 5.574866dB, Peak SNR: 9.114141dB
+[21:06:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.052490, Deframer : SYNCED
+[21:06:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 5.014660dB, Peak SNR: 9.114141dB
+[21:06:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.119629, Deframer : SYNCED
+[21:07:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 4.854665dB, Peak SNR: 9.114141dB
+[21:07:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.111084, Deframer : SYNCED
+[21:07:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:07:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : SYNCED BER : 0.426025, Deframer : NOSYNC
+[21:07:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:07:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.426025, Deframer : NOSYNC
+[21:07:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:07:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.413818, Deframer : NOSYNC
+[21:07:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:07:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.407715, Deframer : NOSYNC
+[21:07:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:07:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.417480, Deframer : NOSYNC
+[21:08:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.427246, Deframer : NOSYNC
+[21:08:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.415039, Deframer : NOSYNC
+[21:08:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.412598, Deframer : NOSYNC
+[21:08:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.412598, Deframer : NOSYNC
+[21:08:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.419922, Deframer : NOSYNC
+[21:08:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:08:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.417480, Deframer : NOSYNC
+[21:09:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.428467, Deframer : NOSYNC
+[21:09:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.410156, Deframer : NOSYNC
+[21:09:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.406494, Deframer : NOSYNC
+[21:09:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.416260, Deframer : NOSYNC
+[21:09:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.421143, Deframer : NOSYNC
+[21:09:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:09:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.402832, Deframer : NOSYNC
+[21:10:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.417480, Deframer : NOSYNC
+[21:10:10 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:10 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.413818, Deframer : NOSYNC
+[21:10:20 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:20 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.426025, Deframer : NOSYNC
+[21:10:30 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:30 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.405273, Deframer : NOSYNC
+[21:10:40 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:40 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.399170, Deframer : NOSYNC
+[21:10:50 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:10:50 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.402832, Deframer : NOSYNC
+[21:11:00 - 19/12/2026] (I) Progress -nan(ind)%, SNR : 0.000000dB, Peak SNR: 9.114141dB
+[21:11:00 - 19/12/2026] (I) Progress -nan(ind)%, Viterbi : NOSYNC BER : 0.413818, Deframer : NOSYNC
+[21:11:01 - 19/12/2026] (T) Stop pipeline...
+[21:11:01 - 19/12/2026] (I) Stop processing
+[21:11:01 - 19/12/2026] (I) Demodulation finished
+[21:11:01 - 19/12/2026] (I) Starting processing pipeline meteor_m2-x_lrpt...
+[21:11:01 - 19/12/2026] (D) Input file (cadu) : ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/meteor_m2-x_lrpt.cadu
+[21:11:01 - 19/12/2026] (D) Output file : ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz
+[21:11:01 - 19/12/2026] (D) Starting meteor_m2-x_lrpt
+[21:11:01 - 19/12/2026] (I) Data is already at level baseband, skipping
+[21:11:01 - 19/12/2026] (I) Data is already at level soft, skipping
+[21:11:01 - 19/12/2026] (I) Data is already at level cadu, skipping
+[21:11:01 - 19/12/2026] (I) Processing data to level products
+[21:11:01 - 19/12/2026] (D) Parameters :
+[21:11:01 - 19/12/2026] (D)    - baseband_format : "cf32"
+[21:11:01 - 19/12/2026] (D)    - buffer_size : 1000000
+[21:11:01 - 19/12/2026] (D)    - dc_block : false
+[21:11:01 - 19/12/2026] (D)    - fill_missing : false
+[21:11:01 - 19/12/2026] (D)    - freq_shift : 0
+[21:11:01 - 19/12/2026] (D)    - iq_swap : false
+[21:11:01 - 19/12/2026] (D)    - m2x_mode : true
+[21:11:01 - 19/12/2026] (D)    - max_fill_lines : 50
+[21:11:01 - 19/12/2026] (D)    - rs_usecheck : true
+[21:11:01 - 19/12/2026] (D)    - samplerate : 1024000
+[21:11:01 - 19/12/2026] (D)    - satellite_number : "Auto"
+[21:11:01 - 19/12/2026] (D)    - start_timestamp : 1797714155.0
+[21:11:01 - 19/12/2026] (I) Using input frames ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/meteor_m2-x_lrpt.cadu
+[21:11:01 - 19/12/2026] (I) Decoding to ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR
+[21:11:01 - 19/12/2026] (I) Demultiplexing and deframing...
+[21:11:01 - 19/12/2026] (I) Writing images.... (Can take a while)
+[21:11:01 - 19/12/2026] (T) MSU-MR ID 3
+[21:11:01 - 19/12/2026] (I) ----------- Satellite
+[21:11:01 - 19/12/2026] (I) NORAD : 57166
+[21:11:01 - 19/12/2026] (I) Name  : METEOR-M2-3
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 1 Lines  : 472
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 2 Lines  : 472
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 3 Lines  : 0
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 4 Lines  : 480
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 5 Lines  : 0
+[21:11:01 - 19/12/2026] (I) MSU-MR Channel 6 Lines  : 0
+[21:11:01 - 19/12/2026] (W) Analog telemetry missing from transmission. Calibration is disabled!
+[21:11:01 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/MSU-MR-1.png...
+[21:11:01 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/MSU-MR-2.png...
+[21:11:01 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/MSU-MR-4.png...
+[21:11:01 - 19/12/2026] (D) Products processing is enabled! Starting processing module.
+[21:11:01 - 19/12/2026] (I) ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR
+[21:11:01 - 19/12/2026] (I) ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/product.cbor
+[21:11:01 - 19/12/2026] (I) ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/product.cbor
+[21:11:01 - 19/12/2026] (I) Loading MSU-MR-1.png
+[21:11:01 - 19/12/2026] (I) Loading MSU-MR-2.png
+[21:11:01 - 19/12/2026] (I) Loading MSU-MR-4.png
+[21:11:01 - 19/12/2026] (D) Composite needs channel ch1
+[21:11:01 - 19/12/2026] (D) Composite needs channel ch2
+[21:11:01 - 19/12/2026] (T) Max Total Width 1568
+[21:11:01 - 19/12/2026] (T) Max Total Used  1568
+[21:11:01 - 19/12/2026] (T) Offset for ch1 is 0
+[21:11:01 - 19/12/2026] (T) Offset for ch2 is 0
+[21:11:01 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_AVHRR_221_False_Color_corrected.png...
+[21:11:02 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_AVHRR_221_False_Color.png...
+[21:11:03 - 19/12/2026] (D) Skipping AVHRR 3a21 False Color as it can't be made!
+[21:11:03 - 19/12/2026] (D) Composite needs channel ch1
+[21:11:03 - 19/12/2026] (D) Composite needs channel ch2
+[21:11:03 - 19/12/2026] (D) Composite needs channel ch4
+[21:11:03 - 19/12/2026] (T) Max Total Width 1568
+[21:11:03 - 19/12/2026] (T) Max Total Used  1568
+[21:11:03 - 19/12/2026] (T) Offset for ch1 is 0
+[21:11:03 - 19/12/2026] (T) Offset for ch2 is 0
+[21:11:03 - 19/12/2026] (T) Offset for ch4 is 0
+[21:11:03 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSU-MR_124_False_Color_corrected.png...
+[21:11:03 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSU-MR_124_False_Color.png...
+[21:11:03 - 19/12/2026] (D) Skipping AVHRR 124 False Color as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping Natural Color as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping 10.8µm Thermal IR (Uncalibrated) as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping Day Microphysics as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping Night Microphysics as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping AVHRR 543b IR False Color as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping AVHRR 3b45 IR False Color as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping NO enhancement as it can't be made!
+[21:11:03 - 19/12/2026] (D) Skipping Cloud Top IR as it can't be made!
+[21:11:03 - 19/12/2026] (D) Composite needs channel ch4
+[21:11:03 - 19/12/2026] (T) Max Total Width 1568
+[21:11:03 - 19/12/2026] (T) Max Total Used  1568
+[21:11:03 - 19/12/2026] (T) Offset for ch4 is 0
+[21:11:06 - 19/12/2026] (D) Filtering timestamps...
+[21:11:07 - 19/12/2026] (I) Waiting for the thread...
+[21:11:07 - 19/12/2026] (I) Thread stopped
+[21:11:07 - 19/12/2026] (I) Saving user config at ~\AppData\Roaming/satdump/settings.json
+[21:11:08 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MCIR_corrected.png...
+[21:11:08 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MCIR.png...
+[21:11:08 - 19/12/2026] (D) Filtering timestamps...
+[21:11:08 - 19/12/2026] (I) Solving TPS equations for 86 GCPs...
+[21:11:08 - 19/12/2026] (I) Solved! Took 0.000242
+[21:11:08 - 19/12/2026] (I) Drawing map overlay...
+[21:11:09 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MCIR_map.png...
+[21:11:09 - 19/12/2026] (I) Drawing map overlay...
+[21:11:10 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MCIR_corrected_map.png...
+[21:11:10 - 19/12/2026] (D) Composite needs channel ch1
+[21:11:10 - 19/12/2026] (T) Max Total Width 1568
+[21:11:10 - 19/12/2026] (T) Max Total Used  1568
+[21:11:10 - 19/12/2026] (T) Offset for ch1 is 0
+[21:11:14 - 19/12/2026] (D) Filtering timestamps...
+[21:11:15 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSA_corrected.png...
+[21:11:16 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSA.png...
+[21:11:16 - 19/12/2026] (D) Filtering timestamps...
+[21:11:16 - 19/12/2026] (I) Solving TPS equations for 86 GCPs...
+[21:11:16 - 19/12/2026] (I) Solved! Took 0.000008
+[21:11:16 - 19/12/2026] (I) Drawing map overlay...
+[21:11:17 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSA_map.png...
+[21:11:17 - 19/12/2026] (I) Drawing map overlay...
+[21:11:18 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_rgb_MSA_corrected_map.png...
+[21:11:18 - 19/12/2026] (D) Composite needs channel ch4
+[21:11:18 - 19/12/2026] (T) Max Total Width 1568
+[21:11:18 - 19/12/2026] (T) Max Total Used  1568
+[21:11:18 - 19/12/2026] (T) Offset for ch4 is 0
+[21:11:18 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_3.9_um_Shortwave_IR_(Uncalibrated)_corrected.png...
+[21:11:18 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_3.9_um_Shortwave_IR_(Uncalibrated).png...
+[21:11:18 - 19/12/2026] (D) Filtering timestamps...
+[21:11:18 - 19/12/2026] (I) Solving TPS equations for 86 GCPs...
+[21:11:18 - 19/12/2026] (I) Solved! Took 0.000013
+[21:11:18 - 19/12/2026] (I) Drawing map overlay...
+[21:11:19 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_3.9_um_Shortwave_IR_(Uncalibrated)_map.png...
+[21:11:20 - 19/12/2026] (I) Drawing map overlay...
+[21:11:20 - 19/12/2026] (I) Saving ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/msu_mr_3.9_um_Shortwave_IR_(Uncalibrated)_corrected_map.png...
+[21:11:20 - 19/12/2026] (D) Skipping 3.9 µm Shortwave IR (Calibrated) as it can't be made!
+[21:11:20 - 19/12/2026] (D) Skipping 3.9 µm Cloud Tops (Transparent) as it can't be made!
+[21:11:20 - 19/12/2026] (I) Done! Goodbye
+[21:11:20 - 19/12/2026] (I) Opening viewer!
+[21:11:20 - 19/12/2026] (I) ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/product.cbor
+[21:11:20 - 19/12/2026] (I) ~\Documents\projects\ground-station\recordings/2026-12-19_21-02_meteor_m2-x_lrpt_137.9 MHz/MSU-MR/product.cbor
+[21:11:20 - 19/12/2026] (I) Loading MSU-MR-1.png
+[21:11:20 - 19/12/2026] (I) Loading MSU-MR-2.png
+[21:11:20 - 19/12/2026] (I) Loading MSU-MR-4.png
+[21:11:21 - 19/12/2026] (D) Using handler image_handler for instrument msu_mr
+[21:11:21 - 19/12/2026] (D) Disabling AVHRR 3a21 False Color as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling AVHRR 124 False Color as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Natural Color as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling 10.8µm Thermal IR (Uncalibrated) as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Day Microphysics as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Night Microphysics as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling AVHRR 543b IR False Color as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling AVHRR 3b45 IR False Color as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Sea Surface Temperature as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Night Time Fire Detection (transparent) as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling NO enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling ZA enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling MB enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling MD enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling BD enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling CC enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling EC enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling HE enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling HF enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling JF enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling JJ enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling TA enhancement as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Cloud Top IR as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Enhanced IR as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Enhanced IR (Transparent) as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Color general cloud IR as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling Color convection longwave IR as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling 3.9 µm Shortwave IR (Calibrated) as it can't be made!
+[21:11:21 - 19/12/2026] (D) Disabling 3.9 µm Cloud Tops (Transparent) as it can't be made!
+[21:11:21 - 19/12/2026] (I) Update image...
+[21:11:21 - 19/12/2026] (I) Done
+[21:12:43 - 19/12/2026] (I) Saving user config at ~\AppData\Roaming/satdump/settings.json
+[21:12:43 - 19/12/2026] (I) Saving user config at ~\AppData\Roaming/satdump/settings.json
+[21:12:44 - 19/12/2026] (I) UI Exit
+[21:12:44 - 19/12/2026] (I) Exiting!
